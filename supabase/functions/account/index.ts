@@ -30,6 +30,16 @@ async function getAuthenticatedUser(req: Request) {
   if (!profile?.is_active) throw new Error("Ce compte est désactivé ou indisponible.");
   return { user, profile };
 }
+async function requirePermission(req: Request, permission: string) {
+  const { user, profile } = await getAuthenticatedUser(req);
+  if (profile.role === "admin") return user;
+  if (profile.role === "admin") return user;
+  const { data } = await admin.from("user_permissions").select("permission")
+    .eq("user_id", user.id).eq("permission", permission).maybeSingle();
+  if (!data) throw new Error("Tu ne disposes pas de cette autorisation.");
+  return user;
+}
+
 async function requireAdmin(req: Request) {
   const { user, profile } = await getAuthenticatedUser(req);
   if (profile.role !== "admin") throw new Error("Accès réservé à l'administration.");
@@ -123,6 +133,74 @@ Deno.serve(async (req) => {
       });
       if (error) return json({ error: "Le changement de mot de passe a échoué." }, 500);
       return json({ success: true, message: "Mot de passe modifié. Tu peux maintenant accéder à ton espace." });
+    }
+
+
+    if (action === "admin-pending-documents") {
+      await requirePermission(req, "review_documents");
+      const { data, error } = await admin.from("documents").select("id,title,description,document_type,exam_year,sequence_number,created_at,school_classes(name),series(name),class_offerings(display_name),subjects(name),document_files(original_name,storage_path,bucket_id,mime_type)").eq("status","pending").order("created_at",{ascending:true});
+      if (error) return json({error:"Impossible de charger les épreuves en attente."},500);
+      const docs = await Promise.all((data||[]).map(async (doc:any)=>{
+        const file=doc.document_files?.[0];
+        let fileUrl=null;
+        if(file){const signed=await admin.storage.from(file.bucket_id).createSignedUrl(file.storage_path,3600);if(!signed.error)fileUrl=signed.data?.signedUrl||null;}
+        return {...doc, fileUrl};
+      }));
+      return json({documents:docs});
+    }
+    if (action === "admin-review-document") {
+      const reviewer=await requirePermission(req,"review_documents");
+      const id=String(body.documentId||"");
+      const decision=String(body.decision||"");
+      if(!/^[0-9a-f-]{36}$/i.test(id)||!["publish","reject"].includes(decision))return json({error:"Document ou décision invalide."},400);
+      const update={status:decision==="publish"?"published":"rejected",reviewer_id:reviewer.id,review_note:decision==="publish"?null:"Document refusé après examen.",published_at:decision==="publish"?new Date().toISOString():null};
+      const {error}=await admin.from("documents").update(update).eq("id",id).eq("status","pending");
+      if(error)return json({error:"Impossible d'enregistrer la décision."},500);
+      return json({success:true,message:decision==="publish"?"Document publié.":"Document refusé."});
+    }
+
+    if (action === "authorized-users-list") {
+      await requirePermission(req, "manage_users");
+      const { data, error } = await admin.from("profiles").select("id,display_name,username,role,is_active").neq("role","admin").order("display_name").limit(400);
+      if (error) return json({error:"Impossible de charger les comptes."},500);
+      return json({users:data||[]});
+    }
+    if (action === "authorized-user-status") {
+      const actor=await requirePermission(req,"manage_users");
+      const userId=String(body.userId||"");
+      const active=body.active===true;
+      if(!userId||userId===actor.id)return json({error:"Modification de ce compte interdite."},400);
+      const {data:target,error:readError}=await admin.from("profiles").select("id,role").eq("id",userId).maybeSingle();
+      if(readError||!target||target.role==="admin")return json({error:"Compte introuvable ou non modifiable."},404);
+      const {error}=await admin.from("profiles").update({is_active:active}).eq("id",userId);
+      if(error)return json({error:"Impossible de changer le statut du compte."},500);
+      return json({success:true,message:active?"Compte réactivé.":"Compte désactivé."});
+    }
+
+    if (action === "admin-users-list") {
+      await requireAdmin(req);
+      const { data, error } = await admin.from("profiles")
+        .select("id,display_name,username,phone_number,role,is_active,created_at")
+        .order("created_at", { ascending: false }).limit(300);
+      if (error) return json({ error: "Impossible de charger les utilisateurs." }, 500);
+      return json({ users: data ?? [] });
+    }
+
+    if (action === "admin-user-rights") {
+      const adminUser = await requireAdmin(req);
+      const userId = String(body.userId ?? "");
+      const rights = Array.isArray(body.permissions) ? body.permissions : [];
+      const allowed = ["review_documents","manage_users","reset_passwords"];
+      if (!userId || rights.some((r:string)=>!allowed.includes(r))) return json({ error: "Utilisateur ou permissions invalides." }, 400);
+      const { data: target } = await admin.from("profiles").select("id,role").eq("id",userId).maybeSingle();
+      if (!target || target.role === "admin") return json({ error: "Utilisateur introuvable ou administrateur non modifiable." }, 404);
+      const { error: delError } = await admin.from("user_permissions").delete().eq("user_id",userId);
+      if (delError) return json({ error: "Impossible de modifier les permissions." }, 500);
+      if (rights.length) {
+        const { error } = await admin.from("user_permissions").insert(rights.map((permission:string)=>({user_id:userId,permission,granted_by:adminUser.id})));
+        if (error) return json({ error: "Échec de l'enregistrement des permissions." }, 500);
+      }
+      return json({ success:true, message:"Permissions utilisateur mises à jour." });
     }
 
     if (action === "admin-list") {

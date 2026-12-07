@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
 
     if (action === "admin-pending-documents") {
       await requirePermission(req, "review_documents");
-      const { data, error } = await admin.from("documents").select("id,title,description,document_type,exam_year,sequence_number,created_at,school_classes(name),series(name),class_offerings(display_name),subjects(name),document_files(original_name,storage_path,bucket_id,mime_type)").eq("status","pending").order("created_at",{ascending:true});
+      const { data, error } = await admin.from("documents").select("id,title,description,document_type,exam_year,sequence_number,created_at,school_classes(name),series(name),class_offerings(display_name),subjects(name),profiles!documents_uploader_id_fkey(display_name,username),document_classes(school_classes(name)),document_files(original_name,storage_path,bucket_id,mime_type)").eq("status","pending").order("created_at",{ascending:true});
       if (error) return json({error:"Impossible de charger les épreuves en attente."},500);
       const docs = await Promise.all((data||[]).map(async (doc:any)=>{
         const file=doc.document_files?.[0];
@@ -152,10 +152,13 @@ Deno.serve(async (req) => {
       const reviewer=await requirePermission(req,"review_documents");
       const id=String(body.documentId||"");
       const decision=String(body.decision||"");
+      const reviewNote=String(body.reviewNote||"").trim();
       if(!/^[0-9a-f-]{36}$/i.test(id)||!["publish","reject"].includes(decision))return json({error:"Document ou décision invalide."},400);
-      const update={status:decision==="publish"?"published":"rejected",reviewer_id:reviewer.id,review_note:decision==="publish"?null:"Document refusé après examen.",published_at:decision==="publish"?new Date().toISOString():null};
-      const {error}=await admin.from("documents").update(update).eq("id",id).eq("status","pending");
+      if(decision==="reject"&&(reviewNote.length<3||reviewNote.length>1000))return json({error:"Indique un motif de refus (3 à 1 000 caractères)."},400);
+      const update={status:decision==="publish"?"published":"rejected",reviewer_id:reviewer.id,review_note:decision==="publish"?null:reviewNote,published_at:decision==="publish"?new Date().toISOString():null};
+      const {data:updated,error}=await admin.from("documents").update(update).eq("id",id).eq("status","pending").select("id").maybeSingle();
       if(error)return json({error:"Impossible d'enregistrer la décision."},500);
+      if(!updated)return json({error:"Cette épreuve n'est plus en attente. Actualise la liste."},409);
       return json({success:true,message:decision==="publish"?"Document publié.":"Document refusé."});
     }
 

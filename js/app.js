@@ -169,3 +169,13 @@ elements.menu?.querySelectorAll("a").forEach((link) => link.addEventListener("cl
   }
   await Promise.all([loadCatalogs(), loadResources()]);
 })();
+
+
+// Les cartes de catégories appliquent directement le filtre correspondant.
+document.querySelectorAll("[data-category]").forEach((card) => {
+  card.addEventListener("click", () => {
+    if (!elements.typeFilter) return;
+    elements.typeFilter.value = card.dataset.category || "";
+    renderResources();
+  });
+});

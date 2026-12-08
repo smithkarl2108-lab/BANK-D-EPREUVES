@@ -62,6 +62,7 @@
   }
   loginTab.addEventListener("click", () => switchMode("login"));
   signupTab.addEventListener("click", () => switchMode("signup"));
+  if (window.location.hash === "#signupForm") switchMode("signup");
   document.getElementById("forgotPassword").addEventListener("click", () => {
     document.getElementById("resetUsername").value = document.getElementById("loginUsername").value.trim();
     switchMode("reset");

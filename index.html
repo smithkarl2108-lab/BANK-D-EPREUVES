@@ -2,13 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102a43">
-  <meta name="description" content="BANK D'EPREUVES — la bibliothèque numérique des épreuves scolaires au Cameroun.">
-  <title>BANK D'EPREUVES | La réussite se prépare</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1F3A">
+  <meta name="description" content="BANK D'EPREUVES : bibliothèque de sujets, corrigés et ressources pédagogiques pour les élèves et enseignants au Cameroun.">
+  <title>BANK D'EPREUVES · Accueil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js" defer></script>
@@ -16,85 +16,176 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#" aria-label="BANK D'EPREUVES, accueil">
-      <span class="brand-mark" aria-hidden="true"><span class="brand-mark-main">B</span><span class="brand-mark-accent">É</span></span>
-      <span class="brand-name">BANK <strong>D'EPREUVES</strong><small>La réussite se prépare</small></span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-    <nav class="main-nav" id="mainNav">
-      <a class="active" href="#accueil">Accueil</a>
-      <a href="#bibliotheque">Épreuves</a>
-      <a href="#fonctionnement">Comment ça marche</a>
-      <a class="nav-login" href="connexion.html">Connexion</a>
-    </nav>
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="BANK D'EPREUVES, accueil">
+        <span class="brand-mark" aria-hidden="true"><span class="mark-lines"><i></i><i></i><i></i></span><span class="mark-dot"></span></span>
+        <span class="brand-name">BANK <strong>D'EPREUVES</strong><small>La réussite se prépare</small></span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
+        <a class="active" href="#accueil">Accueil</a>
+        <a href="#bibliotheque">Épreuves</a>
+        <a href="#categories">Matières & ressources</a>
+        <a href="#avantages">À propos</a>
+      </nav>
+      <div class="head-actions">
+        <a class="btn btn-line" href="connexion.html">Se connecter</a>
+        <a class="btn btn-dark" href="connexion.html#signupForm">Créer un compte</a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </header>
 
-  <main>
-    <section class="hero" id="accueil">
-      <div class="hero-content">
-        <span class="eyebrow"><span class="eyebrow-dot"></span> La bibliothèque scolaire du Cameroun</span>
-        <h1>Prépare tes examens.<br><span>Vise l'excellence.</span></h1>
-        <p>Retrouve des sujets d'examen, des épreuves de séquence et leurs corrigés pour mieux préparer ta réussite.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#bibliotheque">Explorer les épreuves <span>→</span></a>
-          <a class="button button-ghost" href="#fonctionnement">Découvrir la plateforme</a>
+  <main id="accueil">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><i></i> Bibliothèque pédagogique</span>
+          <h1>Réussir commence par une <em>bonne préparation.</em></h1>
+          <p class="lead">Accédez à une bibliothèque organisée d'épreuves, de sujets, de corrigés et de ressources pédagogiques.</p>
+          <div class="cta">
+            <a class="btn btn-dark btn-large" href="#bibliotheque">Explorer les épreuves <span aria-hidden="true">→</span></a>
+            <a class="btn btn-line btn-large" href="#avantages">Découvrir la plateforme</a>
+          </div>
+          <p class="hero-note"><span>✓</span> Des ressources organisées par programme, classe, série et matière</p>
         </div>
-        <div class="hero-note"><span class="note-icon">✓</span> Des ressources organisées par classe, série et matière</div>
+        <div class="hero-art" aria-label="Illustration de documents pédagogiques numériques">
+          <svg viewBox="0 0 520 470" role="img" aria-hidden="true">
+            <circle cx="430" cy="60" r="150" fill="#2EC4B6" opacity=".12"/>
+            <g transform="rotate(-9 200 230)"><rect x="90" y="90" width="230" height="300" rx="20" fill="#1d4080"/></g>
+            <g transform="rotate(-3 240 240)">
+              <rect x="130" y="80" width="250" height="310" rx="20" fill="#FFFFFF"/>
+              <rect x="158" y="112" width="104" height="24" rx="12" fill="#E8EFFD"/>
+              <text x="170" y="129" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#1F4FD1">Physique · Tle C</text>
+              <rect x="158" y="158" width="190" height="12" rx="6" fill="#0B1F3A"/>
+              <rect x="158" y="180" width="140" height="12" rx="6" fill="#C9D4E6"/>
+              <rect x="158" y="212" width="200" height="10" rx="5" fill="#E1E7F2"/>
+              <rect x="158" y="232" width="168" height="10" rx="5" fill="#E1E7F2"/>
+              <rect x="158" y="252" width="182" height="10" rx="5" fill="#E1E7F2"/>
+              <rect x="158" y="290" width="92" height="26" rx="13" fill="#0B1F3A"/>
+              <text x="172" y="308" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Corrigé</text>
+            </g>
+            <g transform="translate(330 300)">
+              <rect width="158" height="62" rx="16" fill="#FFFFFF"/>
+              <circle cx="30" cy="31" r="16" fill="#E3F7F4"/>
+              <path d="M24 31l4 4 8-9" fill="none" stroke="#128C80" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="56" y="27" font-family="Arial,sans-serif" font-size="12" fill="#5A6A85">Séquence</text>
+              <text x="56" y="45" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#0B1F3A">Mise à jour</text>
+            </g>
+            <g transform="translate(40 60)"><rect width="128" height="46" rx="14" fill="#E3B448"/><text x="64" y="28" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#0B1F3A">Devoir</text></g>
+            <circle cx="60" cy="400" r="7" fill="#2EC4B6"/><circle cx="470" cy="390" r="5" fill="#E3B448"/>
+          </svg>
+        </div>
       </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="visual-glow"></div>
-        <div class="paper paper-back"></div>
-        <div class="paper paper-front">
-          <div class="paper-top"><span>BE</span><span>ÉPREUVE SCOLAIRE</span></div>
-          <div class="paper-line paper-line-title"></div>
-          <div class="paper-line"></div><div class="paper-line short"></div>
-          <div class="paper-section">EXERCICE 1</div>
-          <div class="paper-line"></div><div class="paper-line"></div><div class="paper-line medium"></div>
-          <div class="paper-section">EXERCICE 2</div>
-          <div class="paper-line"></div><div class="paper-line short"></div>
-          <div class="paper-stamp">SUJET</div>
-        </div>
-        <div class="floating-card"><span class="floating-icon">✦</span><span><strong>Apprends mieux</strong><small>Progresse à ton rythme</small></span></div>
+
+      <div class="wrap">
+        <section class="search-panel" role="search" aria-label="Rechercher dans la bibliothèque">
+          <div class="search-row">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="searchInput" type="search" placeholder="Rechercher une épreuve, une matière ou une classe…" aria-label="Rechercher une épreuve, une matière ou une classe">
+            </label>
+            <a class="btn btn-dark search-submit" href="#bibliotheque">Rechercher</a>
+          </div>
+          <div class="filter-row">
+            <span>Filtrer :</span>
+            <select id="classFilter" aria-label="Filtrer par classe"><option value="">Toutes les classes</option></select>
+            <select id="subjectFilter" aria-label="Filtrer par matière"><option value="">Toutes les matières</option></select>
+            <select id="typeFilter" aria-label="Filtrer par type"><option value="">Tous les types</option><option value="Sujet">Sujets</option><option value="Corrigé">Corrigés</option><option value="Cours">Cours</option><option value="Autre">Autres documents</option></select>
+          </div>
+        </section>
       </div>
     </section>
 
-    <section class="stats-strip" aria-label="Avantages">
-      <div><strong>Une seule banque</strong><span>Toutes tes ressources au même endroit</span></div>
-      <div><strong>Recherche simple</strong><span>Par classe, série et matière</span></div>
-      <div><strong>Apprentissage continu</strong><span>Sujets et corrigés à consulter</span></div>
-    </section>
-
-    <section class="library section" id="bibliotheque">
+    <section class="block wrap" id="categories">
       <div class="section-heading">
-        <div><span class="eyebrow">TA BOÎTE À OUTILS</span><h2>Explore la bibliothèque</h2><p>Retrouve rapidement les ressources dont tu as besoin.</p></div>
-        <span class="resource-count" id="resourceCount">0 ressource</span>
+        <div><h2>Parcourir par type</h2><p>Trouvez directement le document dont vous avez besoin.</p></div>
+        <a class="text-link" href="#bibliotheque">Tout le catalogue <span aria-hidden="true">→</span></a>
       </div>
-      <div class="filters">
-        <label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Rechercher une épreuve..." aria-label="Rechercher une épreuve"></label>
-        <select id="classFilter" aria-label="Filtrer par classe"><option value="">Toutes les classes</option><option>3e</option><option>Première C</option><option>Terminale C</option><option>Terminale D</option></select>
-        <select id="subjectFilter" aria-label="Filtrer par matière"><option value="">Toutes les matières</option><option>Mathématiques</option><option>Physique</option><option>Chimie</option><option>Philosophie</option><option>Informatique</option></select>
-        <select id="typeFilter" aria-label="Filtrer par type"><option value="">Tous les types</option><option value="Sujet">Sujet</option><option value="Corrigé">Corrigé</option></select>
+      <div class="categories-grid">
+        <a class="category-card" href="#bibliotheque" data-category="Sujet">
+          <span class="category-icon icon-blue"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span>
+          <span><strong>Sujets d'examens</strong><small>Épreuves officielles et blanches, par session.</small></span>
+          <b>Explorer <span>→</span></b>
+        </a>
+        <a class="category-card" href="#bibliotheque" data-category="Cours">
+          <span class="category-icon icon-teal"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span>
+          <span><strong>Séquences</strong><small>Plans de cours organisés et progressifs.</small></span>
+          <b>Explorer <span>→</span></b>
+        </a>
+        <a class="category-card" href="#bibliotheque" data-category="Autre">
+          <span class="category-icon icon-gold"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 4v3h6V4M8 13l2.5 2.5L16 10"/></svg></span>
+          <span><strong>Devoirs</strong><small>Exercices et travaux pour s'entraîner.</small></span>
+          <b>Explorer <span>→</span></b>
+        </a>
+        <a class="category-card" href="#bibliotheque" data-category="Corrigé">
+          <span class="category-icon icon-green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></svg></span>
+          <span><strong>Corrigés</strong><small>Solutions détaillées pour vérifier son travail.</small></span>
+          <b>Explorer <span>→</span></b>
+        </a>
+        <a class="category-card" href="#bibliotheque" data-category="Cours">
+          <span class="category-icon icon-purple"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5v-15M9 8h7"/></svg></span>
+          <span><strong>Cours et ressources</strong><small>Fiches, documents et supports de révision.</small></span>
+          <b>Explorer <span>→</span></b>
+        </a>
+      </div>
+    </section>
+
+    <section class="block wrap library-section" id="bibliotheque">
+      <div class="section-heading">
+        <div><span class="eyebrow">LA BIBLIOTHÈQUE</span><h2>Les ressources disponibles</h2><p>Consulte les documents publiés et retrouve les corrigés associés.</p></div>
+        <span class="resource-count" id="resourceCount">Chargement…</span>
       </div>
       <div class="resource-grid" id="resourceGrid">
-        <div class="empty-state"><span>⌕</span><strong>La bibliothèque se prépare</strong><p>Les premières épreuves apparaîtront ici après leur ajout.</p></div>
+        <div class="empty-state"><span>⌕</span><strong>Chargement de la bibliothèque…</strong><p>Nous récupérons les ressources publiées.</p></div>
       </div>
     </section>
 
-    <section class="how section" id="fonctionnement">
-      <div class="section-heading centered"><span class="eyebrow">SIMPLE ET PRATIQUE</span><h2>Tout pour mieux réviser</h2><p>Une expérience pensée pour les élèves et les enseignants.</p></div>
-      <div class="steps-grid">
-        <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Recherche</h3><p>Choisis ta classe, ta série et la matière que tu souhaites travailler.</p></article>
-        <article class="step-card"><span class="step-number">02</span><div class="step-icon">▤</div><h3>Consultation</h3><p>Accède aux sujets disponibles et retrouve les corrigés associés.</p></article>
-        <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Progression</h3><p>Entraîne-toi régulièrement et construis ta méthode de travail.</p></article>
+    <section class="block wrap" id="avantages">
+      <div class="section-heading"><div><h2>Pourquoi BANK D'EPREUVES ?</h2><p>Une plateforme pensée pour le travail quotidien en classe.</p></div></div>
+      <div class="advantages-grid">
+        <article class="adv-card">
+          <span class="adv-icon icon-blue"><svg viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg></span>
+          <h3>Une bibliothèque centralisée</h3><p>Toutes les ressources pédagogiques réunies au même endroit, sans chercher de fichier en fichier.</p>
+        </article>
+        <article class="adv-card">
+          <span class="adv-icon icon-teal"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+          <h3>Une organisation claire</h3><p>Chaque document est rangé par programme, classe, série et matière pour le retrouver facilement.</p>
+        </article>
+        <article class="adv-card">
+          <span class="adv-icon icon-gold"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M17 9a2.5 2.5 0 1 0 0-5M16 14.5c2.4.2 4.3 1.8 5 4.5"/></svg></span>
+          <h3>Pour élèves et enseignants</h3><p>Un même espace pour réviser, préparer ses cours et partager des sujets avec sa classe.</p>
+        </article>
       </div>
     </section>
 
-    <section class="join-section" id="connexion">
-      <div><span class="eyebrow">BIENTÔT DISPONIBLE</span><h2>Prêt à enrichir tes révisions ?</h2><p>Les espaces élèves, intervenants et administration arrivent dans les prochaines étapes.</p></div>
-      <a class="button button-light" href="mailto:contact@bankdepreuves.cm">Nous contacter <span>→</span></a>
+    <section class="block wrap">
+      <div class="stats-panel">
+        <div class="stats-heading"><div><h2>La plateforme en chiffres</h2><p>Les indicateurs seront affichés à partir des données réellement disponibles.</p></div></div>
+        <div class="stats-grid">
+          <div class="stat"><strong class="stat-value">—</strong><span>Épreuves disponibles</span></div>
+          <div class="stat"><strong class="stat-value">—</strong><span>Matières couvertes</span></div>
+          <div class="stat"><strong class="stat-value">—</strong><span>Classes couvertes</span></div>
+          <div class="stat"><strong class="stat-value">—</strong><span>Utilisateurs inscrits</span></div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer"><a class="brand footer-brand" href="#"><span class="brand-mark">B<span>É</span></span><span class="brand-name">BANK <strong>D'EPREUVES</strong><small>La réussite se prépare</small></span></a><p>© <span id="currentYear"></span> BANK D'EPREUVES. Tous droits réservés.</p><span class="footer-country">Conçu pour l'éducation au Cameroun 🇨🇲</span></footer>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span class="mark-lines"><i></i><i></i><i></i></span><span class="mark-dot"></span></span><span class="brand-name">BANK <strong>D'EPREUVES</strong><small>La réussite se prépare</small></span></a>
+          <p>Une bibliothèque de sujets, de corrigés et de ressources pédagogiques pour les élèves et les enseignants.</p>
+        </div>
+        <div><h3>Explorer</h3><a href="#bibliotheque">Épreuves</a><a href="#categories">Matières</a><a href="#categories">Classes</a></div>
+        <div><h3>Liens utiles</h3><a href="#avantages">À propos</a><a href="connexion.html">Espace utilisateur</a><a href="connexion.html">Espace enseignant</a></div>
+        <div><h3>Contact et mentions</h3><a href="mailto:contact@bankdepreuves.cm">Nous contacter</a><a href="#mentions">Mentions légales</a></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="currentYear"></span> BANK D'EPREUVES</span><span>Ressources pour élèves et enseignants · Cameroun 🇨🇲</span></div>
+    </div>
+  </footer>
 </body>
 </html>

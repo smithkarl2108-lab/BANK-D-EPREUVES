@@ -50,7 +50,7 @@ window.initUserDashboard = async function ({ client, profile, session }) {
     const cls = $("#libraryClass").value, subj = $("#librarySubject").value, type = $("#libraryType").value;
     const rows = docs.filter(d => {
       const search = [d.title,d.description,d.subjectName,d.seriesName,d.classNames.join(" "),typeLabel(d.document_type)].join(" ").toLocaleLowerCase("fr");
-      return search.includes(q) && (!cls || d.classIds.includes(cls)) && (!subj || d.subject_id === subj) && (!type || d.document_type === type);
+      return search.includes(q) && (!cls || d.classIds.includes(cls) || d.school_class_id === cls) && (!subj || d.subject_id === subj) && (!type || d.document_type === type);
     });
     $("#libraryCount").textContent = rows.length + " document" + (rows.length>1?"s":"");
     renderGrid("#libraryDocs",rows,"Aucun résultat","Modifie ta recherche ou retire un filtre.");
@@ -132,7 +132,7 @@ window.initUserDashboard = async function ({ client, profile, session }) {
       }));
       return {...item,classIds:linked.map(x=>x.class_id),classNames:names.length?names:[item.school_classes?.name||"Classe non précisée"],subjectName:item.subjects?.name||"Matière non précisée",seriesName:item.series?.name||"",files:files.filter(Boolean)};
     }));
-    const classOptions=new Map(); docs.forEach(d=>d.classIds.forEach((id,i)=>{const row=(classRows.data||[]).find(x=>x.id===id);if(row)classOptions.set(id,row.name);}));
+    const classOptions=new Map(); docs.forEach(d=>{d.classIds.forEach(id=>{const row=(classRows.data||[]).find(x=>x.id===id);if(row)classOptions.set(id,row.name);});if(d.school_class_id&&d.school_classes?.name)classOptions.set(d.school_class_id,d.school_classes.name);});
     [...classOptions].sort((a,b)=>a[1].localeCompare(b[1],"fr")).forEach(([id,name])=>$("#libraryClass").add(new Option(name,id)));
     const subjects=new Map(docs.filter(d=>d.subject_id).map(d=>[d.subject_id,d.subjectName]));
     [...subjects].sort((a,b)=>a[1].localeCompare(b[1],"fr")).forEach(([id,name])=>$("#librarySubject").add(new Option(name,id)));

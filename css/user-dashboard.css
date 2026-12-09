@@ -55,3 +55,10 @@
 .ud-modal-actions a{background:#0b1f3a;color:#fff}.ud-modal-actions button{background:#edf2ff;color:#1f4fd1}
 @media(max-width:900px){.user-dashboard{grid-template-columns:1fr;gap:16px}.ud-sidebar{position:static;padding:12px}.ud-user{padding-bottom:12px}.ud-nav{display:flex;overflow:auto;margin-top:10px}.ud-nav button{white-space:nowrap;width:auto;flex:0 0 auto}.ud-sidebar-note{display:none}}
 @media(max-width:650px){.ud-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ud-doc-grid{grid-template-columns:1fr}.ud-filters{grid-template-columns:1fr 1fr}.ud-filters input{grid-column:1/-1}.ud-heading h2{font-size:22px}.ud-stat{padding:13px}.ud-stat strong{font-size:21px}}
+
+.account-layout{max-width:1280px}
+.account-layout #welcomeTitle{font-size:34px}
+.account-layout #accountIdentity{margin-bottom:20px}
+.user-dashboard[hidden]{display:none!important}
+#accountCard.user-dashboard{display:grid}
+@media(max-width:600px){.account-layout{margin:38px auto;padding:0 16px}.account-layout #welcomeTitle{font-size:29px}}

@@ -3,7 +3,7 @@
 window.initUserDashboard = async function ({ client, profile, session }) {
   const root = document.getElementById("userDashboard");
   if (!root) return;
-  const $ = (s) => root.querySelector(s);
+  const $ = (s) => root.querySelector(s) || document.querySelector(s);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const key = "bank-epreuves-user-" + session.user.id;
   const read = (name) => { try { return JSON.parse(localStorage.getItem(key + "-" + name) || "[]"); } catch { return []; } };
@@ -102,6 +102,8 @@ window.initUserDashboard = async function ({ client, profile, session }) {
   $("#librarySearch").addEventListener("input",renderLibrary);
   ["libraryClass","librarySubject","libraryType"].forEach(id=>$("#"+id).addEventListener("change",renderLibrary));
   $("#docModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeDoc();});
+  $("#docModal").querySelector("[data-modal-close]").addEventListener("click",closeDoc);
+  $("#modalFav").addEventListener("click",()=>{if(currentDoc)toggleFavorite(currentDoc.id);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#docModal").hidden)closeDoc();});
 
   $("#libraryClass").add(new Option("Toutes les classes",""));

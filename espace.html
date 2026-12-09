@@ -5,11 +5,11 @@
   <meta name="theme-color" content="#102a43"><title>Mon espace | BANK D'EPREUVES</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/user-dashboard.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-  <script src="js/supabase-config.js" defer></script><script src="js/espace.js" defer></script><script src="js/upload-document.js" defer></script><script src="js/admin-documents.js" defer></script><script src="js/admin-dashboard.js" defer></script><script src="js/password-visibility.js" defer></script>
+  <script src="js/supabase-config.js" defer></script><script src="js/user-dashboard.js" defer></script><script src="js/espace.js" defer></script><script src="js/upload-document.js" defer></script><script src="js/admin-documents.js" defer></script><script src="js/admin-dashboard.js" defer></script><script src="js/password-visibility.js" defer></script>
 </head>
 <body class="auth-page auth-routing-pending">
   <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span class="brand-mark-main">B</span><span class="brand-mark-accent">É</span></span><span class="brand-name">BANK <strong>D'EPREUVES</strong><small>La réussite se prépare</small></span></a><button class="button button-ghost" id="logoutButton" type="button">Déconnexion</button></header>
@@ -53,7 +53,62 @@
         </form>
       </div>
     </section>
-    <div id="accountCard" class="account-card"><span class="account-icon">▤</span><div><h2>Ton espace est prêt à évoluer</h2><p>Tu pourras bientôt retrouver tes épreuves, tes corrigés et tes favoris depuis cette page.</p></div></div>
+    <section id="accountCard" class="user-dashboard" hidden>
+      <aside class="ud-sidebar">
+        <div class="ud-user"><div class="ud-avatar" id="userInitials">BE</div><div><strong id="userName">Utilisateur</strong><small id="userRole">Élève</small></div></div>
+        <nav class="ud-nav" aria-label="Navigation de l'espace personnel">
+          <button type="button" class="active" data-user-tab="home"><span>⌂</span>Vue d'ensemble</button>
+          <button type="button" data-user-tab="library"><span>▤</span>Bibliothèque</button>
+          <button type="button" data-user-tab="favorites"><span>☆</span>Mes favoris</button>
+          <button type="button" data-user-tab="profile"><span>◉</span>Mon profil</button>
+        </nav>
+        <div class="ud-sidebar-note">BANK D'EPREUVES · Des ressources pour apprendre, réviser et progresser.</div>
+      </aside>
+      <div class="ud-main">
+        <header class="ud-heading"><h2 id="pageHeading">Vue d'ensemble</h2><p id="pageSubheading">Retrouve rapidement les ressources utiles à tes révisions.</p></header>
+        <section data-user-panel="home">
+          <div class="ud-stats">
+            <article class="ud-stat"><span>Documents disponibles</span><strong id="statDocs">0</strong></article>
+            <article class="ud-stat"><span>Mes favoris</span><strong id="statFav">0</strong></article>
+            <article class="ud-stat"><span>Consultés récemment</span><strong id="statViewed">0</strong></article>
+            <article class="ud-stat"><span>Mon espace</span><strong id="statRole">Élève</strong></article>
+          </div>
+          <div class="ud-section-head"><h3 id="homeListTitle">Dernières publications</h3><button type="button" data-user-tab="library">Voir la bibliothèque →</button></div>
+          <div class="ud-doc-grid" id="homeDocs"></div>
+        </section>
+        <section data-user-panel="library" hidden>
+          <div class="ud-filters">
+            <input id="librarySearch" type="search" placeholder="Rechercher un sujet, une matière, un cours…" aria-label="Rechercher dans la bibliothèque">
+            <select id="libraryClass" aria-label="Filtrer par classe"></select>
+            <select id="librarySubject" aria-label="Filtrer par matière"></select>
+            <select id="libraryType" aria-label="Filtrer par type"></select>
+          </div>
+          <div class="ud-section-head"><h3>Ressources publiées</h3><span class="ud-count" id="libraryCount">0 document</span></div>
+          <div class="ud-doc-grid" id="libraryDocs"></div>
+        </section>
+        <section data-user-panel="favorites" hidden>
+          <div class="ud-section-head"><h3>Documents enregistrés</h3></div>
+          <div class="ud-doc-grid" id="favoriteDocs"></div>
+        </section>
+        <section data-user-panel="profile" hidden>
+          <div class="ud-profile-card">
+            <div class="ud-profile-row"><span>Nom complet</span><strong id="profileName">—</strong></div>
+            <div class="ud-profile-row"><span>Identifiant</span><strong id="profileUsername">—</strong></div>
+            <div class="ud-profile-row"><span>Type de compte</span><strong id="profileRole">—</strong></div>
+            <div class="ud-profile-row"><span>Référence du compte</span><strong id="profileId">—</strong></div>
+          </div>
+          <p style="margin-top:14px;font-size:11px;color:#718096">Pour modifier tes informations personnelles, contacte l'administration.</p>
+        </section>
+      </div>
+    </section>
+    <section id="docModal" class="ud-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <article class="ud-modal-card">
+        <div class="ud-modal-head"><span class="ud-type" id="modalType">Document</span><button type="button" data-modal-close aria-label="Fermer">×</button></div>
+        <h3 id="modalTitle">Titre du document</h3><p id="modalDescription"></p>
+        <div class="ud-modal-meta"><div><strong>Classe :</strong> <span id="modalClass"></span></div><div><strong>Matière :</strong> <span id="modalSubject"></span></div><div><strong>Publication :</strong> <span id="modalDate"></span></div></div>
+        <div class="ud-modal-actions"><a id="modalOpen" href="#" target="_blank" rel="noopener noreferrer">Ouvrir le document ↗</a><button id="modalFav" type="button">☆ Ajouter aux favoris</button></div>
+      </article>
+    </section>
     <div id="accountMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
     <section id="adminDashboard" class="account-card admin-dashboard" hidden>
       <div class="admin-dashboard-head"><div><span class="eyebrow">ADMINISTRATION CENTRALE</span><h2>Tableau de bord</h2><p>Gestion de BANK D'ÉPREUVES et délégation des permissions.</p></div><button type="button" id="adminRefresh" class="button button-ghost">Actualiser</button></div>

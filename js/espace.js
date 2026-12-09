@@ -77,9 +77,6 @@
   document.body.classList.remove("auth-routing-pending");
   const dashboardCard = document.getElementById("accountCard");
   dashboardCard.hidden = false;
-  document.getElementById("exploreLink").hidden = true;
-  document.getElementById("accountEyebrow").textContent =
-    profile.role === "teacher" ? "ESPACE INTERVENANT" : "ESPACE ÉLÈVE";
   if (typeof window.initUserDashboard === "function") {
     await window.initUserDashboard({ client, profile, session });
   }

@@ -12,7 +12,7 @@
  if(profile.role!=="admin"){location.replace("espace.html");return;}
  if(!profile.is_active){await db.auth.signOut();location.replace("connexion.html");return;}
  document.body.classList.remove("auth-routing-pending");
- const views={overview:"Vue d'ensemble",permissions:"Utilisateurs & droits",review:"Validation des épreuves",resets:"Réinitialisations",upload:"Dépôt d'épreuves"};
+ const views={overview:"Vue d'ensemble",docs:"Documents",users:"Utilisateurs",resets:"Réinitialisations",upload:"Dépôt d'épreuves"};
  function switchView(key){
    if(!views[key])return;
    document.querySelectorAll(".admin-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+key));
@@ -24,10 +24,11 @@
  document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>switchView(el.dataset.view)));
  document.getElementById("adminMobileMenu")?.addEventListener("click",()=>document.getElementById("adminSidebar").classList.toggle("open"));
  document.getElementById("adminLogout")?.addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});location.replace("connexion.html");});
- const hello=document.querySelector(".admin-welcome h1");if(hello)hello.textContent="Bonjour, "+(profile.display_name||profile.username||"Administrateur")+" 👋";
+ const hello=document.getElementById("adminWelcomeTitle");if(hello)hello.textContent="Bonjour, "+(profile.display_name||profile.username||"Administrateur")+" 👋";
  // Reset requests is rendered here so each console view is independent of the personal-space page.
  const resetSection=document.getElementById("view-resets");
  const resetPanel=document.getElementById("adminResetPanel");
+ if(resetPanel)resetPanel.hidden=false;
  const requests=document.getElementById("resetRequests");
  const tempBox=document.getElementById("temporaryPasswordBox");
  async function api(action,extra={}){const {data:{session:s}}=await db.auth.getSession();const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:config.publishableKey,Authorization:"Bearer "+s.access_token},body:JSON.stringify({action,...extra})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Une erreur est survenue.");return result;}

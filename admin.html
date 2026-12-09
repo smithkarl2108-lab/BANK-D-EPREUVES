@@ -1,41 +1,138 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43">
-<title>Administration | BANK D'ÉPREUVES</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/admin.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="js/supabase-config.js" defer></script><script src="js/admin-console.js" defer></script><script src="js/upload-document.js?v=20261207-1" defer></script><script src="js/admin-dashboard.js" defer></script><script src="js/admin-documents.js" defer></script><script src="js/password-visibility.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1F3A">
+  <title>Administration | BANK D'EPREUVES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="js/supabase-config.js" defer></script>
+  <script src="js/admin-console.js" defer></script>
+  <script src="js/upload-document.js?v=20261209-1" defer></script>
+  <script src="js/admin-dashboard.js?v=20261209-1" defer></script>
+  <script src="js/admin-documents.js" defer></script>
+  <script src="js/admin-catalog.js?v=20261209-1" defer></script>
+  <script src="js/admin-overview.js?v=20261209-1" defer></script>
+  <script src="js/password-visibility.js" defer></script>
 </head>
 <body class="admin-console-page auth-routing-pending">
-<div class="admin-shell">
-<aside class="admin-sidebar" id="adminSidebar">
-<a class="admin-logo" href="index.html"><span class="admin-logo-icon">B<span>É</span></span><span><strong>BANK D'ÉPREUVES</strong><small>Console d'administration</small></span></a>
-<div class="admin-side-label">MENU PRINCIPAL</div>
-<button class="admin-menu-item active" data-view="overview"><span class="menu-icon">▦</span><span>Vue d'ensemble</span></button>
-<button class="admin-menu-item" data-view="permissions"><span class="menu-icon">♙</span><span>Utilisateurs & droits</span></button>
-<button class="admin-menu-item" data-view="review"><span class="menu-icon">✓</span><span>Validation des épreuves</span><span class="menu-count" id="reviewMenuCount"></span></button>
-<button class="admin-menu-item" data-view="resets"><span class="menu-icon">↻</span><span>Réinitialisations</span></button>
-<button class="admin-menu-item" data-view="upload"><span class="menu-icon">＋</span><span>Déposer des épreuves</span></button>
-<div class="admin-sidebar-bottom"><div class="admin-secure-indicator"><i></i> Session sécurisée</div><a href="index.html">← Retour à la bibliothèque</a></div>
-</aside>
-<main class="admin-main">
-<header class="admin-topbar"><button id="adminMobileMenu" class="admin-mobile-menu" aria-label="Menu">☰</button><div class="admin-breadcrumb"><span>Administration</span><b>/</b><strong id="adminCurrentPage">Vue d'ensemble</strong></div><div class="admin-topbar-right"><span class="admin-live-dot"></span><span>Administrateur</span><button id="adminLogout" class="admin-logout">Déconnexion</button></div></header>
-<div class="admin-content">
-<section class="admin-view active" id="view-overview"><div class="admin-welcome"><div><span class="admin-overline">CENTRE DE CONTRÔLE</span><h1>Bonjour, Administrateur 👋</h1><p>Voici ce qui se passe sur BANK D'ÉPREUVES aujourd'hui.</p></div><button id="adminRefresh" class="admin-refresh">↻ Actualiser</button></div>
-<div class="admin-overview-kpis" id="adminKpis"><div class="admin-kpi"><span>Comptes</span><strong>—</strong></div><div class="admin-kpi"><span>Épreuves</span><strong>—</strong></div><div class="admin-kpi"><span>En attente</span><strong>—</strong></div><div class="admin-kpi"><span>Publiées</span><strong>—</strong></div></div>
-<div class="admin-home-grid"><article class="admin-home-card admin-shortcuts"><div class="admin-home-card-head"><div><h2>Accès rapide</h2><p>Les actions les plus utiles, à portée de main.</p></div></div><div class="admin-shortcut-grid"><button data-view="permissions"><span class="shortcut-emoji">♙</span><strong>Gérer les utilisateurs</strong><small>Attribuer ou retirer des droits</small><span class="shortcut-arrow">→</span></button><button data-view="review"><span class="shortcut-emoji">✓</span><strong>Valider les épreuves</strong><small>Examiner les dépôts récents</small><span class="shortcut-arrow">→</span></button><button data-view="upload"><span class="shortcut-emoji">＋</span><strong>Déposer des documents</strong><small>Importer un lot d'épreuves</small><span class="shortcut-arrow">→</span></button><button data-view="resets"><span class="shortcut-emoji">↻</span><strong>Demandes de reset</strong><small>Traiter les mots de passe</small><span class="shortcut-arrow">→</span></button></div></article><article class="admin-home-card admin-home-note"><span class="admin-note-icon">🛡️</span><h2>Contrôle des accès</h2><p>Tu gardes le contrôle. Attribue des permissions à n'importe quel compte sans modifier son rôle de base.</p><button data-view="permissions" class="admin-note-link">Configurer les permissions →</button></article></div>
-<div class="admin-home-card admin-activity-placeholder"><h2>Activité de la plateforme</h2><p>Les indicateurs évoluent automatiquement lorsque les comptes et les épreuves sont ajoutés.</p></div>
-</section>
-<section class="admin-view" id="view-permissions"><div class="admin-view-heading"><span class="admin-overline">GESTION DES ACCÈS</span><h1>Utilisateurs & permissions</h1><p>Choisis un utilisateur et attribue-lui uniquement les permissions dont il a besoin.</p></div><div id="adminDashboard" class="admin-dashboard admin-dashboard-in-view"><div class="admin-dashboard-head"><div><h2>Permissions par compte</h2></div></div><div id="adminDashboardMessage" class="auth-message" hidden role="status"></div><div id="userPermissionsList"><p>Chargement des comptes…</p></div></div></section>
-<section class="admin-view" id="view-review"><div class="admin-view-heading"><span class="admin-overline">MODÉRATION</span><h1>Validation des épreuves</h1><p>Examine les documents déposés et décide de leur publication.</p></div><section id="adminDocumentsPanel" class="admin-review-panel" hidden><div id="adminDocumentStats" class="admin-document-stats"></div><div id="pendingDocuments"><p>Chargement des épreuves en attente…</p></div></section></section>
-<section class="admin-view" id="view-resets"><div class="admin-view-heading"><span class="admin-overline">SÉCURITÉ DES COMPTES</span><h1>Demandes de réinitialisation</h1><p>Traite les demandes de récupération et transmets les mots de passe temporaires de manière privée.</p></div><section id="adminResetPanel" class="admin-reset-card admin-reset-page" hidden><div class="admin-reset-content"><div id="resetRequests"><p>Chargement des demandes…</p></div><div id="temporaryPasswordBox" class="auth-message success" hidden></div></div></section></section>
-<section class="admin-view" id="view-upload"><div class="admin-view-heading"><span class="admin-overline">BIBLIOTHÈQUE</span><h1>Dépôt d'épreuves</h1><p>Import intelligent de documents, détection locale et validation avant envoi.</p></div><section id="uploadDocumentPanel" class="admin-upload-panel upload-document-card" hidden><div class="admin-reset-content"><h2>Importer un lot de documents</h2><p>Le traitement de chaque fichier se fait individuellement sur ton navigateur.</p><form id="uploadDocumentForm" class="auth-form"><label for="uploadFiles">Sélectionner les épreuves (20 fichiers maximum) *</label><input id="uploadFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"><p class="upload-help">PDF, JPG, PNG ou WEBP · 20 Mo maximum par fichier · 20 fichiers maximum par dépôt.</p><div class="upload-batch-meta"><strong id="uploadFileCount">0 / 20 fichiers</strong></div><div id="uploadFileList" class="upload-file-list"></div><button id="analyzeBatchButton" class="auth-submit" type="button" disabled>Analyser les fichiers gratuitement →</button><p id="uploadFeedback" class="auth-message" role="status" aria-live="polite" hidden></p><p id="uploadProgress" class="upload-progress" aria-live="polite">0 / 0 fiche confirmée</p><section id="uploadAnalysisResults" class="upload-analysis-results" aria-live="polite"></section><button id="uploadSubmit" class="auth-submit" type="submit" disabled>Envoyer les fiches confirmées pour validation →</button></form></div></section></section>
-</div></main></div>
-</body></html>
+  <div class="admin-app">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a class="admin-brand" href="index.html">
+        <img src="assets/logo-icon.svg" alt="">
+        <span><strong>BANK D'EPREUVES</strong><small>Administration</small></span>
+      </a>
+      <div class="admin-nav-label">ESPACE ADMINISTRATEUR</div>
+      <nav class="admin-menu" aria-label="Navigation administrateur">
+        <button class="admin-menu-item active" data-view="overview"><span class="admin-menu-icon">▦</span>Vue d'ensemble</button>
+        <button class="admin-menu-item" data-view="docs"><span class="admin-menu-icon">▤</span>Documents<span class="admin-menu-count" id="pendingBadge">0</span></button>
+        <button class="admin-menu-item" data-view="users"><span class="admin-menu-icon">♙</span>Utilisateurs</button>
+        <button class="admin-menu-item" data-view="resets"><span class="admin-menu-icon">↻</span>Réinitialisations</button>
+        <button class="admin-menu-item" data-view="upload"><span class="admin-menu-icon">＋</span>Déposer des épreuves</button>
+      </nav>
+      <div class="admin-sidebar-footer">
+        <span class="admin-secure-dot"></span><span>Session sécurisée</span>
+        <a href="index.html">← Retour à l'accueil</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button id="adminMobileMenu" class="admin-mobile-menu" type="button" aria-label="Ouvrir le menu">☰</button>
+        <div class="admin-breadcrumb"><span>Administration</span><b>/</b><strong id="adminCurrentPage">Vue d'ensemble</strong></div>
+        <div class="admin-topbar-right"><span class="admin-online"></span><span>Administrateur</span><button id="adminLogout" type="button">Déconnexion</button></div>
+      </header>
+
+      <div class="admin-content">
+        <section class="admin-view active" id="view-overview">
+          <div class="admin-page-heading">
+            <div><span class="admin-eyebrow">CENTRE DE CONTRÔLE</span><h1 id="adminWelcomeTitle">Vue d'ensemble</h1><p>Les indicateurs réels de BANK D'EPREUVES.</p></div>
+            <button type="button" class="admin-button admin-button-outline" id="adminRefresh">↻ Actualiser</button>
+          </div>
+          <div class="admin-kpi-grid" id="overviewKpis">
+            <article class="admin-kpi"><span>Comptes inscrits</span><strong>—</strong><small>Chargement des données…</small></article>
+            <article class="admin-kpi"><span>Documents</span><strong>—</strong><small>Chargement des données…</small></article>
+            <article class="admin-kpi"><span>À valider</span><strong>—</strong><small>Documents en attente</small></article>
+            <article class="admin-kpi"><span>Documents publiés</span><strong>—</strong><small>Dans la bibliothèque</small></article>
+          </div>
+          <div class="admin-overview-grid">
+            <article class="admin-panel">
+              <div class="admin-panel-heading"><div><h2>À traiter en priorité</h2><p>Les derniers dépôts en attente de validation.</p></div><button class="admin-text-button" data-view="docs">Voir tous les documents →</button></div>
+              <div id="overviewPending" class="admin-overview-pending"><p>Chargement des épreuves…</p></div>
+            </article>
+            <article class="admin-panel admin-shortcut-panel">
+              <div class="admin-panel-heading"><div><h2>Accès rapide</h2><p>Les outils de gestion de la plateforme.</p></div></div>
+              <button class="admin-shortcut" data-view="users"><span>♙</span><div><strong>Gérer les utilisateurs</strong><small>Comptes, rôles et permissions</small></div><b>→</b></button>
+              <button class="admin-shortcut" data-view="resets"><span>↻</span><div><strong>Demandes de réinitialisation</strong><small>Examiner les demandes de mot de passe</small></div><b>→</b></button>
+              <button class="admin-shortcut" data-view="upload"><span>＋</span><div><strong>Déposer des épreuves</strong><small>Ajouter des documents à la bibliothèque</small></div><b>→</b></button>
+            </article>
+          </div>
+        </section>
+
+        <section class="admin-view" id="view-docs">
+          <div class="admin-page-heading"><div><span class="admin-eyebrow">BIBLIOTHÈQUE</span><h1>Gestion des documents</h1><p>Consulte les dépôts et suis leur statut de publication.</p></div><button class="admin-button admin-button-outline" id="catalogRefresh" type="button">↻ Actualiser</button></div>
+          <article class="admin-panel admin-document-panel">
+            <div class="admin-panel-heading"><div><h2>Épreuves en attente</h2><p>Valide ou refuse les nouveaux dépôts.</p></div><span class="admin-count" id="pendingCountLabel">—</span></div>
+            <section id="adminDocumentsPanel" hidden><div id="adminDocumentStats" class="admin-document-stats"></div><div id="pendingDocuments"><p>Chargement…</p></div></section>
+          </article>
+          <article class="admin-panel admin-catalog-panel">
+            <div class="admin-panel-heading"><div><h2>Tous les documents</h2><p>Documents enregistrés dans la base de données.</p></div></div>
+            <div class="admin-toolbar">
+              <label class="admin-search"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Rechercher un titre, une classe ou une matière"></label>
+              <select id="catalogStatus" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><option value="pending">En attente</option><option value="published">Publié</option><option value="rejected">Refusé</option><option value="draft">Brouillon</option></select>
+            </div>
+            <div id="catalogRows" class="admin-catalog-list"><p>Chargement des documents…</p></div>
+            <p class="admin-list-count" id="catalogCount"></p>
+          </article>
+        </section>
+
+        <section class="admin-view" id="view-users">
+          <div class="admin-page-heading"><div><span class="admin-eyebrow">COMPTES ET ACCÈS</span><h1>Utilisateurs</h1><p>Gère les comptes, attribue le rôle Administrateur et délègue des permissions.</p></div></div>
+          <article id="adminDashboard" class="admin-panel admin-users-panel">
+            <div class="admin-panel-heading"><div><h2>Comptes de la plateforme</h2><p>Les modifications sont enregistrées dans Supabase.</p></div><button class="admin-button admin-button-outline" id="adminUsersRefresh" type="button">↻ Actualiser</button></div>
+            <div id="adminDashboardMessage" class="auth-message" hidden role="status"></div>
+            <div class="admin-toolbar"><label class="admin-search"><span>⌕</span><input id="adminUserSearch" type="search" placeholder="Rechercher un nom ou un identifiant"></label></div>
+            <div id="userPermissionsList"><p>Chargement des comptes…</p></div>
+          </article>
+        </section>
+
+        <section class="admin-view" id="view-resets">
+          <div class="admin-page-heading"><div><span class="admin-eyebrow">SÉCURITÉ</span><h1>Réinitialisations</h1><p>Examine les demandes de récupération des comptes.</p></div></div>
+          <article id="adminResetPanel" class="admin-panel admin-reset-panel" hidden>
+            <div class="admin-panel-heading"><div><h2>Demandes en attente</h2><p>Les mots de passe temporaires sont à transmettre par un canal privé.</p></div></div>
+            <div id="resetRequests"><p>Chargement des demandes…</p></div>
+            <div id="temporaryPasswordBox" class="auth-message success" hidden></div>
+          </article>
+        </section>
+
+        <section class="admin-view" id="view-upload">
+          <div class="admin-page-heading"><div><span class="admin-eyebrow">BIBLIOTHÈQUE</span><h1>Déposer des épreuves</h1><p>Analyse locale des fichiers et classement avant envoi pour validation.</p></div></div>
+          <article id="uploadDocumentPanel" class="admin-panel admin-upload-panel upload-document-card" hidden>
+            <div class="admin-panel-heading"><div><h2>Importer des documents</h2><p>PDF, JPG, PNG ou WEBP · 20 fichiers maximum.</p></div></div>
+            <form id="uploadDocumentForm" class="auth-form" novalidate>
+              <label for="uploadFiles">Sélectionner les épreuves</label>
+              <input id="uploadFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp">
+              <p class="upload-help">20 Mo maximum par fichier. L'analyse est effectuée dans ton navigateur.</p>
+              <div class="upload-batch-meta"><strong id="uploadFileCount">0 / 20 fichiers</strong></div>
+              <div id="uploadFileList" class="upload-file-list"></div>
+              <button id="analyzeBatchButton" class="auth-submit" type="button" disabled>Analyser les fichiers gratuitement →</button>
+              <p id="uploadFeedback" class="auth-message" role="status" aria-live="polite" hidden></p>
+              <p id="uploadProgress" class="upload-progress" aria-live="polite">0 / 0 fiche confirmée</p>
+              <section id="uploadAnalysisResults" class="upload-analysis-results" aria-live="polite"></section>
+              <button id="uploadSubmit" class="auth-submit" type="submit" disabled>Envoyer les fiches confirmées pour validation →</button>
+            </form>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

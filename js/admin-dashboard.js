@@ -1,24 +1,81 @@
-/* Tableau de bord de l'administrateur principal : attribution des permissions à tout utilisateur non-admin. */
+/* Gestion réelle des comptes, rôles et permissions de BANK D'EPREUVES. */
 "use strict";
 (async()=>{
-const panel=document.getElementById("adminDashboard");if(!panel)return;
-const cfg=window.BANK_SUPABASE_CONFIG,lib=window.supabase;if(!cfg||!lib?.createClient)return;
+const panel=document.getElementById("adminDashboard");
+if(!panel)return;
+const cfg=window.BANK_SUPABASE_CONFIG,lib=window.supabase;
+if(!cfg||!lib?.createClient)return;
 const db=lib.createClient(cfg.url,cfg.publishableKey),endpoint=cfg.url+"/functions/v1/account";
-const {data:{session}}=await db.auth.getSession();if(!session)return;
-const {data:profile}=await db.from("profiles").select("role,is_active").eq("id",session.user.id).single();
+const {data:{session}}=await db.auth.getSession();
+if(!session)return;
+const {data:profile}=await db.from("profiles").select("role,is_active,display_name,username").eq("id",session.user.id).single();
 if(profile?.role!=="admin"||!profile.is_active)return;
-panel.hidden=false;
-document.body.classList.add("admin-mode");
-const nav=document.getElementById("adminNavigation");if(nav)nav.hidden=false;
-const eyebrow=document.getElementById("accountEyebrow");if(eyebrow)eyebrow.textContent="CONSOLE ADMINISTRATEUR";
-const welcome=document.getElementById("welcomeTitle");if(welcome)welcome.textContent="Tableau de bord";
-document.querySelectorAll(".admin-nav-link").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".admin-nav-link").forEach(x=>x.classList.remove("active"));link.classList.add("active");}));
-const msg=document.getElementById("adminDashboardMessage"),kpis=document.getElementById("adminKpis"),list=document.getElementById("userPermissionsList");
-const say=(s,type="info")=>{msg.textContent=s;msg.className="auth-message "+type;msg.hidden=false;};
-const rights={review_documents:"Examiner / valider les épreuves",manage_users:"Activer / suspendre des comptes (hors admins)",reset_passwords:"Traiter les réinitialisations"};
-async function api(action,extra={}){const {data:{session:s}}=await db.auth.getSession();const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.publishableKey,Authorization:"Bearer "+s.access_token},body:JSON.stringify({action,...extra})});const result=await res.json().catch(()=>({}));if(!res.ok)throw Error(result.error||"Action impossible.");return result;}
-function kpi(value,label){const el=document.createElement("div");el.className="admin-kpi";const n=document.createElement("strong");n.textContent=String(value??0);const t=document.createElement("span");t.textContent=label;el.append(n,t);return el;}
-async function refresh(){try{const [users,docs,pending,published]=await Promise.all([db.from("profiles").select("id",{count:"exact",head:true}),db.from("documents").select("id",{count:"exact",head:true}),db.from("documents").select("id",{count:"exact",head:true}).eq("status","pending"),db.from("documents").select("id",{count:"exact",head:true}).eq("status","published")]);kpis.replaceChildren(kpi(users.count,"Comptes"),kpi(docs.count,"Épreuves"),kpi(pending.count,"À valider"),kpi(published.count,"Publiées"));await loadUsers();}catch(e){say("Actualisation impossible : "+e.message,"error");}}
-async function loadUsers(){list.textContent="Chargement des comptes…";try{const {users=[]}=await api("admin-users-list");const manageable=users.filter(u=>u.role!=="admin");const {data:grants,error}=await db.from("user_permissions").select("user_id,permission").in("user_id",manageable.map(u=>u.id));if(error)throw error;list.replaceChildren();if(!manageable.length){list.textContent="Aucun compte à gérer.";return;}manageable.forEach(user=>{const card=document.createElement("article");card.className="user-permission-card";const head=document.createElement("div");head.className="user-permission-card-head";const title=document.createElement("strong");title.textContent=user.display_name||user.username||"Utilisateur";const detail=document.createElement("p");detail.textContent="@"+(user.username||"—")+" · "+({student:"Élève",teacher:"Enseignant"}[user.role]||user.role)+" · "+(user.is_active?"Actif":"Suspendu");head.append(title,detail);const field=document.createElement("fieldset");field.className="admin-rights user-edit-rights";const legend=document.createElement("legend");legend.textContent="Permissions supplémentaires";field.append(legend);const assigned=(grants||[]).filter(g=>g.user_id===user.id).map(g=>g.permission);Object.entries(rights).forEach(([val,label])=>{const l=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.value=val;cb.checked=assigned.includes(val);l.append(cb,document.createTextNode(label));field.append(l);});const save=document.createElement("button");save.type="button";save.className="auth-submit";save.textContent="Enregistrer les droits";save.onclick=async()=>{save.disabled=true;try{const permissions=Array.from(field.querySelectorAll("input:checked")).map(x=>x.value);await api("admin-user-rights",{userId:user.id,permissions});say("Permissions enregistrées pour "+(user.display_name||user.username),"success");await loadUsers();}catch(e){say(e.message,"error");save.disabled=false;}};card.append(head,field,save);list.append(card);});}catch(e){list.textContent="Chargement impossible : "+e.message;}}
-document.getElementById("adminRefresh")?.addEventListener("click",refresh);await refresh();
+const list=document.getElementById("userPermissionsList"),msg=document.getElementById("adminDashboardMessage");
+const search=document.getElementById("adminUserSearch");
+let users=[],grants=[];
+const rights={review_documents:"Valider les épreuves",manage_users:"Gérer les comptes",reset_passwords:"Traiter les réinitialisations"};
+const labels={student:"Élève",teacher:"Enseignant",admin:"Administrateur"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function notice(text,type="info"){msg.textContent=text;msg.className="auth-message "+type;msg.hidden=false;}
+async function api(action,extra={}){
+ const {data:{session:s}}=await db.auth.getSession();
+ if(!s)throw Error("Session expirée. Reconnecte-toi.");
+ const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.publishableKey,Authorization:"Bearer "+s.access_token},body:JSON.stringify({action,...extra})});
+ const out=await res.json().catch(()=>({}));
+ if(!res.ok)throw Error(out.error||"Action impossible.");
+ return out;
+}
+function render(){
+ const q=(search?.value||"").trim().toLocaleLowerCase("fr");
+ const filtered=users.filter(u=>[u.display_name,u.username,u.phone_number,labels[u.role]].join(" ").toLocaleLowerCase("fr").includes(q));
+ list.replaceChildren();
+ if(!filtered.length){const p=document.createElement("p");p.className="admin-catalog-empty";p.textContent=users.length?"Aucun compte ne correspond à la recherche.":"Aucun compte trouvé.";list.append(p);return;}
+ filtered.forEach(user=>{
+  const card=document.createElement("article");card.className="admin-user-card";
+  const head=document.createElement("div");head.className="admin-user-card-head";
+  const who=document.createElement("div");
+  const name=document.createElement("div");name.className="admin-user-name";name.textContent=user.display_name||user.username||"Compte sans nom";
+  const meta=document.createElement("div");meta.className="admin-user-meta";meta.textContent="@"+(user.username||"identifiant absent")+" · "+(user.phone_number||"Aucun téléphone")+" · "+(user.is_active?"Actif":"Suspendu");
+  who.append(name,meta);const status=document.createElement("span");status.className="admin-status "+(user.is_active?"published":"rejected");status.textContent=user.is_active?"Actif":"Suspendu";head.append(who,status);card.append(head);
+  const controls=document.createElement("div");controls.className="admin-user-controls";
+  const roleWrap=document.createElement("label");roleWrap.textContent="Rôle du compte";
+  const role=document.createElement("select");role.innerHTML='<option value="student">Élève</option><option value="teacher">Enseignant</option><option value="admin">Administrateur</option>';role.value=user.role;role.disabled=user.id===session.user.id;roleWrap.append(role);controls.append(roleWrap);
+  const field=document.createElement("fieldset");field.className="admin-rights";
+  const legend=document.createElement("legend");legend.textContent="Permissions supplémentaires";field.append(legend);
+  Object.entries(rights).forEach(([value,label])=>{const l=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.value=value;cb.checked=grants.some(g=>g.user_id===user.id&&g.permission===value);cb.disabled=user.role==="admin";l.append(cb,document.createTextNode(label));field.append(l);});
+  controls.append(field);card.append(controls);
+  const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="9px";actions.style.flexWrap="wrap";
+  const save=document.createElement("button");save.type="button";save.className="admin-user-save";save.textContent="Enregistrer les modifications";
+  save.disabled=user.id===session.user.id;
+  save.onclick=async()=>{
+   save.disabled=true;
+   try{
+    if(role.value!==user.role){await api("admin-user-role",{userId:user.id,role:role.value});}
+    if(role.value!=="admin"){const permissions=Array.from(field.querySelectorAll('input[type="checkbox"]:checked')).map(x=>x.value);await api("admin-user-rights",{userId:user.id,permissions});}
+    notice("Modifications enregistrées pour "+(user.display_name||user.username)+".","success");await load();
+   }catch(e){notice(e.message,"error");save.disabled=false;}
+  };
+  actions.append(save);
+  if(user.id!==session.user.id){
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-user-save";toggle.style.background=user.is_active?"#fff0ef":"#e3f7f4";toggle.style.color=user.is_active?"#a33c35":"#128c80";toggle.textContent=user.is_active?"Suspendre le compte":"Réactiver le compte";
+   toggle.onclick=async()=>{toggle.disabled=true;try{await api("admin-user-status",{userId:user.id,active:!user.is_active});notice("Statut du compte mis à jour.","success");await load();}catch(e){notice(e.message,"error");toggle.disabled=false;}};
+   actions.append(toggle);
+  }
+  card.append(actions);list.append(card);
+ });
+}
+async function load(){
+ list.textContent="Chargement des comptes…";
+ try{
+  const result=await api("admin-users-list");users=result.users||[];
+  const ids=users.map(u=>u.id);
+  const response=ids.length?await db.from("user_permissions").select("user_id,permission").in("user_id",ids):{data:[],error:null};
+  if(response.error)throw response.error;
+  grants=response.data||[];render();
+ }catch(e){list.textContent="Impossible de charger les comptes : "+e.message;notice(e.message,"error");}
+}
+document.getElementById("adminUsersRefresh")?.addEventListener("click",load);
+document.getElementById("adminRefresh")?.addEventListener("click",load);
+search?.addEventListener("input",render);
+await load();
 })();

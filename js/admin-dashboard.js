@@ -75,7 +75,6 @@ async function load(){
  }catch(e){list.textContent="Impossible de charger les comptes : "+e.message;notice(e.message,"error");}
 }
 document.getElementById("adminUsersRefresh")?.addEventListener("click",load);
-document.getElementById("adminRefresh")?.addEventListener("click",load);
 search?.addEventListener("input",render);
 await load();
 })();

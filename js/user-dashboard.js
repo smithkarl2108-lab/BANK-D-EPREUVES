@@ -1,7 +1,7 @@
 /* Espace utilisateur BANK D'EPREUVES — catalogue réel, favoris et historique local. */
 "use strict";
 window.initUserDashboard = async function ({ client, profile, session }) {
-  const root = document.getElementById("userDashboard");
+  const root = document.getElementById("accountCard");
   if (!root) return;
   const $ = (s) => root.querySelector(s) || document.querySelector(s);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

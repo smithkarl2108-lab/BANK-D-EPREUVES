@@ -1,0 +1,57 @@
+/* Tableau de bord utilisateur — BANK D'EPREUVES */
+.user-dashboard{display:grid;grid-template-columns:238px minmax(0,1fr);gap:28px;align-items:start;width:100%;margin-top:28px}
+.ud-sidebar{position:sticky;top:90px;background:#fff;border:1px solid #e5ebf2;border-radius:18px;padding:18px 14px;box-shadow:0 8px 28px rgba(11,31,58,.04)}
+.ud-user{display:flex;align-items:center;gap:11px;padding:8px 7px 18px;border-bottom:1px solid #edf1f6}
+.ud-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:#e8effd;color:#1f4fd1;display:grid;place-items:center;font:800 13px Manrope}
+.ud-user strong{display:block;font:700 12px Manrope;color:#0b1f3a;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ud-user small{display:block;color:#718096;font-size:10px;margin-top:4px}
+.ud-nav{display:grid;gap:5px;margin-top:17px}
+.ud-nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:10px;background:transparent;color:#64748b;text-align:left;font:600 12px "DM Sans";cursor:pointer}
+.ud-nav button span{width:20px;text-align:center;font-size:16px}
+.ud-nav button:hover,.ud-nav button.active{background:#edf2ff;color:#1f4fd1}
+.ud-sidebar-note{margin:22px 5px 3px;padding:13px;border-radius:12px;background:#f4f7fc;color:#64748b;font-size:10px;line-height:1.6}
+.ud-main{min-width:0}
+.ud-heading{margin:0 0 23px}
+.ud-heading h2{font:800 25px Manrope;color:#0b1f3a;letter-spacing:-.7px;margin:0 0 6px}
+.ud-heading p{font-size:12px;color:#718096;margin:0}
+.ud-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.ud-stat{background:#fff;border:1px solid #e5ebf2;border-radius:14px;padding:16px}
+.ud-stat span{display:block;font-size:10px;color:#718096}
+.ud-stat strong{display:block;font:800 24px Manrope;color:#0b1f3a;margin-top:7px}
+.ud-section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:26px 0 13px}
+.ud-section-head h3{font:700 15px Manrope;color:#0b1f3a;margin:0}
+.ud-section-head button{border:0;background:transparent;color:#1f4fd1;font:700 11px "DM Sans";cursor:pointer}
+.ud-doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.ud-doc-card{min-width:0;background:#fff;border:1px solid #e5ebf2;border-radius:15px;padding:16px;display:flex;flex-direction:column;box-shadow:0 4px 18px rgba(11,31,58,.025)}
+.ud-doc-top{display:flex;justify-content:space-between;align-items:center}
+.ud-type{padding:5px 9px;border-radius:30px;background:#e8effd;color:#1f4fd1;font-size:9px;font-weight:800}
+.ud-type-corrige{background:#e5f7f1;color:#12806f}.ud-type-cours{background:#f1ecfb;color:#6545b6}.ud-type-autre{background:#fff4df;color:#9a7115}
+.ud-fav{border:0;background:transparent;color:#9aa8ba;font-size:22px;line-height:1;cursor:pointer}
+.ud-fav.is-fav{color:#e3a72d}
+.ud-doc-card h3{font:700 13px/1.45 Manrope;color:#0b1f3a;margin:11px 0 6px}
+.ud-doc-description{font-size:11px;line-height:1.55;color:#718096;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.ud-doc-meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;color:#8190a4;font-size:9px}
+.ud-doc-meta span{padding:4px 7px;border-radius:6px;background:#f4f7fc}
+.ud-open{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;padding:10px 11px;border:0;border-radius:8px;background:#0b1f3a;color:#fff;font:700 10px "DM Sans";cursor:pointer}
+.ud-open:hover{background:#1f4fd1}
+.ud-filters{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(3,minmax(120px,1fr));gap:9px;margin-bottom:15px}
+.ud-filters input,.ud-filters select{width:100%;height:40px;border:1px solid #dfe6ef;border-radius:9px;background:#fff;padding:0 11px;color:#34465d;font:11px "DM Sans";outline:none}
+.ud-filters input:focus,.ud-filters select:focus{border-color:#1f4fd1;box-shadow:0 0 0 3px #1f4fd11a}
+.ud-count{font-size:10px;color:#718096}
+.ud-empty{grid-column:1/-1;min-height:170px;border:1px dashed #cbd6e5;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;color:#718096}
+.ud-empty>span{font-size:26px;color:#8ca4ce}.ud-empty strong{font:700 13px Manrope;color:#0b1f3a;margin:8px}.ud-empty p{font-size:11px;margin:0}
+.ud-profile-card{background:#fff;border:1px solid #e5ebf2;border-radius:15px;padding:22px;display:grid;gap:15px}
+.ud-profile-row{display:flex;justify-content:space-between;gap:15px;padding-bottom:13px;border-bottom:1px solid #edf1f6;font-size:12px}
+.ud-profile-row:last-child{border:0;padding:0}.ud-profile-row span{color:#718096}.ud-profile-row strong{color:#0b1f3a;text-align:right;overflow-wrap:anywhere}
+.ud-modal[hidden]{display:none}.ud-modal{position:fixed;inset:0;z-index:1000;background:rgba(6,20,39,.58);display:grid;place-items:center;padding:18px}
+.ud-modal-card{width:min(520px,100%);background:#fff;border-radius:18px;padding:25px;box-shadow:0 24px 70px #06142740}
+.ud-modal-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+.ud-modal-head button{border:0;background:#f1f5f9;width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:18px}
+.ud-modal-card h3{font:800 20px/1.35 Manrope;color:#0b1f3a;margin:15px 0 9px}
+.ud-modal-card p{font-size:12px;line-height:1.7;color:#64748b}
+.ud-modal-meta{display:grid;gap:9px;margin:18px 0;padding:15px;background:#f5f7fb;border-radius:11px;font-size:11px;color:#52627a}
+.ud-modal-actions{display:flex;gap:9px;flex-wrap:wrap}
+.ud-modal-actions a,.ud-modal-actions button{border:0;border-radius:9px;padding:12px 15px;font:700 11px "DM Sans";cursor:pointer;text-decoration:none}
+.ud-modal-actions a{background:#0b1f3a;color:#fff}.ud-modal-actions button{background:#edf2ff;color:#1f4fd1}
+@media(max-width:900px){.user-dashboard{grid-template-columns:1fr;gap:16px}.ud-sidebar{position:static;padding:12px}.ud-user{padding-bottom:12px}.ud-nav{display:flex;overflow:auto;margin-top:10px}.ud-nav button{white-space:nowrap;width:auto;flex:0 0 auto}.ud-sidebar-note{display:none}}
+@media(max-width:650px){.ud-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ud-doc-grid{grid-template-columns:1fr}.ud-filters{grid-template-columns:1fr 1fr}.ud-filters input{grid-column:1/-1}.ud-heading h2{font-size:22px}.ud-stat{padding:13px}.ud-stat strong{font-size:21px}}

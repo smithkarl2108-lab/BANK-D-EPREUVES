@@ -116,3 +116,13 @@
 .admin-overview-item:first-child{border-top:0}
 .admin-overview-item strong{display:block;color:#29445f;font-size:11px;overflow-wrap:anywhere}
 .admin-overview-item small{display:block;margin-top:5px;color:#8795a9;font-size:10px}
+
+
+/* Sélection multiple des séries dans le dépôt d'épreuves */
+.upload-series-picker{grid-column:1/-1;min-width:0;margin:0;padding:14px 16px;border:1px solid #cfe3f4;border-radius:12px;background:#f7fbff}
+.upload-series-picker legend{padding:0 6px;color:#173f61;font-weight:700}
+.upload-series-picker small{display:block;margin-top:9px;color:#61788b}
+.upload-series-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+.upload-series-option{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #c6dced;border-radius:9px;background:#fff;color:#244760;cursor:pointer}
+.upload-series-option:has(input:checked){border-color:#258bcb;background:#eaf6ff;color:#135b89}
+.upload-series-option input{accent-color:#258bcb;width:16px;height:16px}

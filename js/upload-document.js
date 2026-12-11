@@ -214,14 +214,14 @@ card.innerHTML='<div class="upload-analysis-heading"><div><strong>'+esc(item.fil
 '<label data-wrap="variant" hidden>Option linguistique<select data-f="variant" disabled></select></label>'+
 '<label>Matière *<select data-f="subject" required disabled></select></label>'+
 '<label>Année<input data-f="year" type="number" min="1950" max="2100" value="'+esc(a.exam_year||"")+'"></label>'+
-'<label>Épreuve / Séquence<select data-f="sequence"><option value="">Choisir la séquence</option><option value="1">Première séquence</option><option value="2">Deuxième séquence</option><option value="3">Troisième séquence</option><option value="4">Quatrième séquence</option><option value="5">Cinquième séquence</option></select></label></div>'+
+'<label>Épreuve / Séquence<select data-f="sequence" required><option value="">Choisir la séquence</option><option value="1">Première séquence</option><option value="2">Deuxième séquence</option><option value="3">Troisième séquence</option><option value="4">Quatrième séquence</option><option value="5">Cinquième séquence</option></select></label></div>'+
 '<label class="upload-description-label">Description<input data-f="description" maxlength="1000" value=""></label>'+
 '<p class="upload-summary"><strong>Extrait :</strong> '+esc(a.summary||"Aucun texte exploitable.")+'</p>'+
 '<div class="upload-card-actions"><button class="confirm-one" type="button">Confirmer cette fiche</button><span class="upload-card-note">'+(item.uploaded?"Fichier privé téléversé":"Téléversé uniquement après confirmation")+'</span></div>';
 $("uploadAnalysisResults").append(card);setupCard(card,a);
 card.addEventListener("input",e=>{if(e.target.matches("input,select")){item.confirmed=false;const st=card.querySelector(".upload-analysis-state");st.textContent="À vérifier";st.className="upload-analysis-state warning";card.querySelector(".confirm-one").textContent="Confirmer cette fiche";updateProgress();}});
 card.querySelector(".confirm-one").onclick=async()=>{
-const v=values(card);if(!v.title||!v.classId||!v.offering||!v.subjectId||!v.valid||(v.variantRequired&&!v.variantId)||v.extraClassIds.some(id=>{const x=cat.classes.find(c=>c.id===id);return !x||norm(x.name)!==norm(cat.classes.find(c=>c.id===v.classId)?.name)||x.subsystem_id!==cat.classes.find(c=>c.id===v.classId)?.subsystem_id;})){tell("Complète le titre, la classe, la série/option si nécessaire et une matière autorisée.","error");return;}
+const v=values(card);if(!v.title||!v.classId||!v.offering||!v.subjectId||!v.sequence||!v.valid||(v.variantRequired&&!v.variantId)||v.extraClassIds.some(id=>{const x=cat.classes.find(c=>c.id===id);return !x||norm(x.name)!==norm(cat.classes.find(c=>c.id===v.classId)?.name)||x.subsystem_id!==cat.classes.find(c=>c.id===v.classId)?.subsystem_id;})){tell("Complète le titre, la classe, la série/option si nécessaire et une matière autorisée.","error");return;}
 if(item.confirmed){item.confirmed=false;const st=card.querySelector(".upload-analysis-state");st.textContent="À vérifier";st.className="upload-analysis-state warning";card.querySelector(".confirm-one").textContent="Confirmer cette fiche";updateProgress();tell("Fiche rouverte pour modification.","info");return;}
 const btn=card.querySelector(".confirm-one");btn.disabled=true;btn.textContent="Téléversement sécurisé…";
 try{

@@ -1,65 +1,74 @@
-/* BANK D'EPREUVES — thème bleu ciel unifié */
+/* BANK D'EPREUVES — bleu ciel en accent, fond clair et respirant */
 :root{
-  --navy:#155078;--navy-2:#1B6F9E;--royal:#238BCB;--gold:#69BCEB;--turq:#69BCEB;
-  --white:#fff;--ice:#EAF6FF;--muted:#55748A;--line:#D6EAF7;--soft:#DDF0FC;
-  --green:#287A68;--purple:#477FA8;--shadow:0 12px 30px rgba(21,80,120,.08);
-  --adm-navy:#155078;--adm-navy2:#1B6F9E;--adm-blue:#238BCB;--adm-gold:#69BCEB;
-  --adm-turq:#69BCEB;--adm-bg:#EAF6FF;--adm-line:#D6EAF7;--adm-muted:#55748A;--adm-ink:#174866;
+  --navy:#173B57;--navy-2:#214F70;--royal:#258BCB;--gold:#8ACBEF;--turq:#64B8D8;
+  --white:#fff;--ice:#F8FAFC;--muted:#64748B;--line:#E5EDF3;--soft:#EFF7FC;
+  --green:#287A68;--purple:#7566A8;--shadow:0 12px 30px rgba(23,59,87,.06);
+  --adm-navy:#173B57;--adm-navy2:#214F70;--adm-blue:#258BCB;--adm-gold:#8ACBEF;
+  --adm-turq:#64B8D8;--adm-bg:#F8FAFC;--adm-line:#E5EDF3;--adm-muted:#64748B;--adm-ink:#173B57;
 }
-body{background:#EAF6FF;color:#174866}
-.site-header{border-color:#D6EAF7}
-.btn-dark,.auth-submit{background:#238BCB;color:#fff}
-.btn-dark:hover,.auth-submit:hover{background:#155078}
-.btn-line{border-color:#D6EAF7;color:#155078}
-.btn-line:hover{border-color:#69BCEB;color:#155078;background:#F2FAFF}
-.main-nav a:hover,.main-nav a.active{color:#238BCB;background:#EAF6FF}
-.hero{background:linear-gradient(180deg,#fff 0%,#EAF6FF 100%)}
-.hero-art{background:linear-gradient(145deg,#155078 0%,#238BCB 72%,#69BCEB 100%)}
-.eyebrow{background:#DDF0FC;color:#238BCB}
-.eyebrow i,.hero-note span{background:#69BCEB;color:#155078}
-.search-field,.search-field:focus-within{background:#F5FBFF;border-color:#B9E1FA}
-.search-field:focus-within{box-shadow:0 0 0 3px rgba(105,188,235,.18)}
-.category-card:hover,.resource-card:hover{border-color:#69BCEB}
-.icon-blue,.icon-teal,.icon-gold,.icon-green,.icon-purple,.adv-icon{background:#EAF6FF;color:#238BCB}
-.text-link,.category-card>b{color:#238BCB}
-.stats-panel{background:#155078}
-.stat-value{color:#9DDAFA}
-.auth-page{background:#EAF6FF}
-.auth-aside h1,.auth-form h2,.account-layout h1,.account-card h2{color:#155078}
-.auth-aside>p,.auth-form>p{color:#55748A}
-.auth-decoration{color:#D6EAF7}.auth-decoration span{color:#B9E1FA}
-.auth-card,.account-card{border-color:#D6EAF7;box-shadow:0 20px 60px rgba(21,80,120,.09)}
-.auth-tabs{background:#EAF6FF}
-.auth-tab{color:#55748A}.auth-tab.active{color:#155078}
-.auth-form label{color:#315F7B}
-.auth-form input:focus{border-color:#69BCEB;box-shadow:0 0 0 3px rgba(105,188,235,.2)}
-.auth-message.info{background:#EAF6FF;color:#155078}
-.text-action,.back-link{color:#238BCB}
-.account-icon{background:#EAF6FF;color:#238BCB}
-.ud-sidebar{background:#155078!important}
-.ud-nav button.active,.ud-nav button:hover{background:#ffffff20!important;color:#fff!important}
-.ud-avatar{background:#69BCEB!important;color:#155078!important}
-.ud-stat,.ud-doc-card,.ud-profile-card,.ud-modal-card{border-color:#D6EAF7!important}
-.ud-stat strong,.ud-heading h2,.ud-section-head h3{color:#155078!important}
-.ud-type{background:#EAF6FF!important;color:#238BCB!important}
-.ud-open,.ud-modal-actions a{background:#238BCB!important;color:#fff!important}
-.ud-open:hover,.ud-modal-actions a:hover{background:#155078!important}
-.ud-fav.is-fav{color:#238BCB!important}
-.admin-console-page{background:#EAF6FF;color:#174866}
-.admin-sidebar{background:linear-gradient(180deg,#155078,#124563)}
-.admin-menu-item.active{background:#ffffff20;box-shadow:inset 3px 0 #69BCEB}
-.admin-menu-count{background:#B9E1FA;color:#155078}
-.admin-topbar{border-color:#D6EAF7}
-.admin-page-heading h1,.admin-kpi strong{color:#155078}
-.admin-button-outline:hover{border-color:#69BCEB;color:#238BCB}
-.admin-shortcut>span{background:#EAF6FF;color:#238BCB}
-.admin-user-controls{background:#F3FAFF}
-.admin-user-save{background:#238BCB}
-.admin-user-save:hover{background:#155078}
-.admin-status.pending,.admin-count{background:#EAF6FF;color:#155078}
-.admin-status.published{background:#E4F5F0;color:#287A68}
-.admin-view .document-approve{background:#E4F5F0;color:#287A68}
-.admin-console-page .upload-analysis-card{background:#F5FBFF;border-color:#D6EAF7}
-.password-toggle:hover{background:#EAF6FF;color:#238BCB}
-:focus-visible{outline-color:#238BCB}
+body{background:#fff;color:#173B57}
+.site-header{background:rgba(255,255,255,.97);border-color:#E5EDF3}
+.btn-dark,.auth-submit{background:#258BCB;color:#fff}
+.btn-dark:hover,.auth-submit:hover{background:#173B57}
+.btn-line{border-color:#DCE6EE;color:#173B57;background:#fff}
+.btn-line:hover{border-color:#8ACBEF;color:#176A9D;background:#F7FBFE}
+.main-nav a:hover,.main-nav a.active{color:#258BCB;background:#EFF7FC}
+.hero{background:linear-gradient(180deg,#fff 0%,#F8FBFD 100%)}
+.hero-art{background:#EFF7FC;padding:0;border:1px solid #E5EDF3;box-shadow:0 18px 42px rgba(23,59,87,.10)}
+.hero-art img{display:block;width:100%;height:100%;min-height:340px;max-height:440px;object-fit:cover;object-position:center;border-radius:25px}
+.eyebrow{background:#EFF7FC;color:#258BCB}
+.eyebrow i{background:#8ACBEF}
+.hero-note span{background:#EAF5FB;color:#258BCB;border-radius:50%;padding:2px 6px}
+.search-field,.search-field:focus-within{background:#fff;border-color:#E5EDF3}
+.search-field:focus-within{box-shadow:0 0 0 3px rgba(138,203,239,.20);border-color:#8ACBEF}
+.category-card:hover,.resource-card:hover{border-color:#8ACBEF}
+.icon-blue{background:#EFF7FC;color:#258BCB}
+.icon-teal{background:#EAF7F6;color:#258A80}
+.icon-gold{background:#FBF5E8;color:#A47B25}
+.icon-green{background:#EDF7EF;color:#398052}
+.icon-purple{background:#F2EFF9;color:#7566A8}
+.adv-icon{background:#EFF7FC;color:#258BCB}
+.text-link,.category-card>b{color:#258BCB}
+.stats-panel{background:#173B57;color:#fff}
+.stat-value{color:#8ACBEF}
+.auth-page{background:#F8FAFC}
+.auth-aside h1,.auth-form h2,.account-layout h1,.account-card h2{color:#173B57}
+.auth-aside>p,.auth-form>p{color:#64748B}
+.auth-decoration{color:#E5EDF3}.auth-decoration span{color:#B9DFF4}
+.auth-card,.account-card{background:#fff;border-color:#E5EDF3;box-shadow:0 20px 60px rgba(23,59,87,.08)}
+.auth-tabs{background:#F4F8FB}
+.auth-tab{color:#64748B}.auth-tab.active{color:#173B57}
+.auth-form label{color:#31566F}
+.auth-form input:focus{border-color:#8ACBEF;box-shadow:0 0 0 3px rgba(138,203,239,.18)}
+.auth-message.info{background:#EFF7FC;color:#173B57}
+.text-action,.back-link{color:#258BCB}
+.account-icon{background:#EFF7FC;color:#258BCB}
+.ud-sidebar{background:#173B57!important}
+.ud-nav button.active{background:#EAF5FB!important;color:#176A9D!important}
+.ud-nav button:hover{background:#ffffff16!important;color:#fff!important}
+.ud-avatar{background:#8ACBEF!important;color:#173B57!important}
+.ud-stat,.ud-doc-card,.ud-profile-card,.ud-modal-card{background:#fff;border-color:#E5EDF3!important}
+.ud-stat strong,.ud-heading h2,.ud-section-head h3{color:#173B57!important}
+.ud-type{background:#EFF7FC!important;color:#258BCB!important}
+.ud-open,.ud-modal-actions a{background:#258BCB!important;color:#fff!important}
+.ud-open:hover,.ud-modal-actions a:hover{background:#173B57!important}
+.ud-fav.is-fav{color:#258BCB!important}
+.admin-console-page{background:#F8FAFC;color:#173B57}
+.admin-sidebar{background:linear-gradient(180deg,#173B57,#214F70)}
+.admin-menu-item.active{background:#ffffff18;box-shadow:inset 3px 0 #8ACBEF}
+.admin-menu-count{background:#EAF5FB;color:#173B57}
+.admin-topbar{background:#fff;border-color:#E5EDF3}
+.admin-page-heading h1,.admin-kpi strong{color:#173B57}
+.admin-button-outline:hover{border-color:#8ACBEF;color:#258BCB}
+.admin-shortcut>span{background:#EFF7FC;color:#258BCB}
+.admin-user-controls{background:#F8FAFC}
+.admin-user-save{background:#258BCB}
+.admin-user-save:hover{background:#173B57}
+.admin-status.pending,.admin-count{background:#EFF7FC;color:#173B57}
+.admin-status.published{background:#EAF5F0;color:#287A68}
+.admin-view .document-approve{background:#EAF5F0;color:#287A68}
+.admin-console-page .upload-analysis-card{background:#fff;border-color:#E5EDF3}
+.password-toggle:hover{background:#EFF7FC;color:#258BCB}
+:focus-visible{outline-color:#258BCB}
+@media(max-width:720px){.hero-art img{min-height:270px;max-height:320px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

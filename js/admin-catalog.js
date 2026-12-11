@@ -28,15 +28,18 @@ function render(){
 }
 async function load(){
  root.textContent="Chargement des documents…";
- const {data,error}=await db.from("documents").select("id,title,document_type,status,exam_year,sequence_number,created_at,published_at,school_class_id,series_id,subject_id,uploader_id,school_classes(name),series(name),subjects(name),document_files(id,storage_path,original_name,bucket_id)").order("created_at",{ascending:false}).limit(500);
+ const {data,error}=await db.from("documents").select("id,title,document_type,status,exam_year,sequence_number,created_at,published_at,school_class_id,series_id,target_series_ids,subject_id,uploader_id,school_classes(name),series(name),subjects(name),document_files(id,storage_path,original_name,bucket_id)").order("created_at",{ascending:false}).limit(500);
  if(error){root.textContent="Impossible de charger le catalogue : "+error.message;count.textContent="";return;}
  const ids=[...new Set((data||[]).map(x=>x.uploader_id).filter(Boolean))];
+ const targetSeriesIds=[...new Set((data||[]).flatMap(x=>x.target_series_ids|| (x.series_id?[x.series_id]:[])))];
+ const seriesResult=targetSeriesIds.length?await db.from("series").select("id,name").in("id",targetSeriesIds):{data:[],error:null};
+ const seriesNames=new Map((seriesResult.data||[]).map(x=>[x.id,x.name]));
  const profiles=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[],error:null};
  const byId=new Map((profiles.data||[]).map(p=>[p.id,p]));
  rows=await Promise.all((data||[]).map(async d=>{
   const files=await Promise.all((d.document_files||[]).map(async f=>{const signed=await db.storage.from(f.bucket_id||"documents").createSignedUrl(f.storage_path,3600);return signed.error?null:{name:f.original_name,url:signed.data?.signedUrl};}));
   const uploader=byId.get(d.uploader_id);
-  return {...d,class_name:d.school_classes?.name||"Classe non précisée",series_name:d.series?.name||"",subject_name:d.subjects?.name||"Matière non précisée",uploader_name:uploader?.display_name||uploader?.username||"Utilisateur",files:files.filter(Boolean)};
+  return {...d,class_name:d.school_classes?.name||"Classe non précisée",series_name:(d.target_series_ids?.length?d.target_series_ids.map(id=>seriesNames.get(id)).filter(Boolean):[d.series?.name]).filter(Boolean).join(", "),subject_name:d.subjects?.name||"Matière non précisée",uploader_name:uploader?.display_name||uploader?.username||"Utilisateur",files:files.filter(Boolean)};
  }));
  render();
 }

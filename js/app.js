@@ -59,7 +59,7 @@ async function loadResources() {
     .from("documents")
     .select(`
       id,title,description,document_type,exam_year,sequence_number,published_at,
-      school_class_id,series_id,subject_id,
+      school_class_id,series_id,target_series_ids,subject_id,
       school_classes(name),series(name),subjects(name),
       document_files(id,storage_path,original_name,mime_type)
     `)
@@ -83,6 +83,9 @@ async function loadResources() {
   ]);
   const assoc = assocResult.data || [];
   const classIds = [...new Set(assoc.map((row) => row.class_id))];
+  const seriesIds = [...new Set(rows.flatMap(item => item.target_series_ids || (item.series_id ? [item.series_id] : [])))];
+  const seriesRows = seriesIds.length ? await client.from("series").select("id,name").in("id", seriesIds) : { data: [], error: null };
+  const seriesNames = new Map((seriesRows.data || []).map((row) => [row.id, row.name]));
   const classRows = classIds.length ? await client.from("school_classes").select("id,name").in("id", classIds) : { data: [], error: null };
   const classNames = new Map((classRows.data || []).map((row) => [row.id, row.name]));
   const classesByDoc = new Map();
@@ -98,7 +101,7 @@ async function loadResources() {
       classIds: assoc.filter((row) => row.document_id === item.id).map((row) => row.class_id),
       classNames: classesByDoc.get(item.id)?.length ? classesByDoc.get(item.id) : [item.school_classes?.name || "Classe non précisée"],
       className: (classesByDoc.get(item.id)?.length ? classesByDoc.get(item.id) : [item.school_classes?.name || "Classe non précisée"]).join(" · "),
-      seriesName: item.series?.name || "",
+      seriesName: (item.target_series_ids?.length ? item.target_series_ids.map(id => seriesNames.get(id)).filter(Boolean) : [item.series?.name]).filter(Boolean).join(", "),
       subjectName: item.subjects?.name || "Matière non précisée",
       typeLabel: ({ sujet: "Sujet", corrige: "Corrigé", cours: "Cours", autre: "Autre" })[item.document_type] || "Document",
       yearLabel: item.exam_year ? String(item.exam_year) : "Année non précisée",

@@ -17,13 +17,22 @@ if(files.length+incoming.length>20){tell("20 fichiers maximum par dépôt.","err
 incoming.forEach(f=>{if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(mime(f)))return tell("Format non accepté : "+f.name,"error");if(!f.size||f.size>20*1048576)return tell(f.name+" est vide ou dépasse 20 Mo.","error");if(!files.some(x=>x.name===f.name&&x.size===f.size))files.push(f);});
 $("uploadFiles").value="";drawFiles();
 });
+// La sélection doit rester fonctionnelle même si la session ou le référentiel
+// rencontre un problème : l'analyse locale ne dépend pas de Supabase.
+drawFiles();
 const cfg=window.BANK_SUPABASE_CONFIG,lib=window.supabase;
-if(!cfg||!lib?.createClient)return;
-const db=lib.createClient(cfg.url,cfg.publishableKey);
-const {data:{session}}=await db.auth.getSession();if(!session)return;
-const {data:profile}=await db.from("profiles").select("role,is_active").eq("id",session.user.id).single();
-if(!profile?.is_active||!["admin","teacher"].includes(profile.role))return;
+if(!cfg||!lib?.createClient){tell("Configuration Supabase indisponible. Les fichiers peuvent être sélectionnés, mais l'envoi nécessitera une reconnexion.","error");return;}
+let db;
+try{
+db=lib.createClient(cfg.url,cfg.publishableKey);
+const {data:{session},error:sessionError}=await db.auth.getSession();
+if(sessionError)throw sessionError;
+if(!session){tell("Aucune session active. L'analyse locale reste disponible ; reconnecte-toi avant de confirmer et d'envoyer les fichiers.","error");return;}
+const {data:profile,error:profileError}=await db.from("profiles").select("role,is_active").eq("id",session.user.id).single();
+if(profileError)throw profileError;
+if(!profile?.is_active||!["admin","teacher"].includes(profile.role)){tell("Ton compte ne dispose pas des droits nécessaires pour déposer des épreuves.","error");return;}
 panel.hidden=false;
+}catch(e){console.error("Initialisation du dépôt :",e);tell("Initialisation du dépôt impossible : "+(e.message||"erreur inconnue")+". L'analyse locale reste disponible ; reconnecte-toi avant l'envoi.","error");return;}
 try{
 const rs=await Promise.all([
 db.from("school_subsystems").select("id,name").eq("is_active",true).order("name"),

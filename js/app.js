@@ -72,25 +72,30 @@ async function loadResources() {
     return;
   }
 
-  const ids = (data || []).map((item) => item.id);
-  const assoc = ids.length ? await client.from("document_classes").select("document_id,class_id").in("document_id", ids) : { data: [], error: null };
-  const classIds = [...new Set((assoc.data || []).map((row) => row.class_id))];
+  const rows = data || [];
+  const ids = rows.map((item) => item.id);
+  const [assocResult, signedResult] = await Promise.all([
+    ids.length ? client.from("document_classes").select("document_id,class_id").in("document_id", ids) : Promise.resolve({ data: [], error: null }),
+    (() => {
+      const paths = rows.flatMap(item => (item.document_files || []).map(file => file.storage_path).filter(Boolean));
+      return paths.length ? client.storage.from("documents").createSignedUrls(paths, 3600) : Promise.resolve({ data: [], error: null });
+    })()
+  ]);
+  const assoc = assocResult.data || [];
+  const classIds = [...new Set(assoc.map((row) => row.class_id))];
   const classRows = classIds.length ? await client.from("school_classes").select("id,name").in("id", classIds) : { data: [], error: null };
   const classNames = new Map((classRows.data || []).map((row) => [row.id, row.name]));
   const classesByDoc = new Map();
-  (assoc.data || []).forEach((row) => { const arr = classesByDoc.get(row.document_id) || []; const name = classNames.get(row.class_id); if (name && !arr.includes(name)) arr.push(name); classesByDoc.set(row.document_id, arr); });
-  resources = await Promise.all((data || []).map(async (item) => {
-    const files = await Promise.all((item.document_files || []).map(async (file) => {
-      const { data: signed, error: signedError } = await client.storage
-        .from("documents").createSignedUrl(file.storage_path, 3600);
-      return signedError || !signed?.signedUrl ? null : {
-        name: file.original_name || "Consulter le document",
-        url: signed.signedUrl
-      };
-    }));
+  assoc.forEach((row) => { const arr = classesByDoc.get(row.document_id) || []; const name = classNames.get(row.class_id); if (name && !arr.includes(name)) arr.push(name); classesByDoc.set(row.document_id, arr); });
+  const signedByPath = new Map((signedResult.data || []).map((entry) => [entry.path, entry.signedUrl]));
+  resources = rows.map((item) => {
+    const files = (item.document_files || []).map((file) => {
+      const url = signedByPath.get(file.storage_path);
+      return !url ? null : { name: file.original_name || "Consulter le document", url };
+    }); 
     return {
       ...item,
-      classIds: (assoc.data || []).filter((row) => row.document_id === item.id).map((row) => row.class_id),
+      classIds: assoc.filter((row) => row.document_id === item.id).map((row) => row.class_id),
       classNames: classesByDoc.get(item.id)?.length ? classesByDoc.get(item.id) : [item.school_classes?.name || "Classe non précisée"],
       className: (classesByDoc.get(item.id)?.length ? classesByDoc.get(item.id) : [item.school_classes?.name || "Classe non précisée"]).join(" · "),
       seriesName: item.series?.name || "",

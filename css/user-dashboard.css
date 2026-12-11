@@ -69,3 +69,34 @@
 .user-account-layout #accountMessage{margin-top:18px}
 body.auth-routing-pending .user-account-layout{visibility:hidden}
 @media(max-width:650px){.user-account-layout{width:calc(100% - 28px);margin:20px auto 45px}}
+
+/* Finition de l'espace utilisateur */
+.user-account-layout{margin-top:34px}
+.ud-header{height:78px;min-height:78px;padding:0 clamp(18px,4vw,54px);display:flex;align-items:center;justify-content:space-between;gap:20px;background:rgba(255,255,255,.98);border-bottom:1px solid #e5edf3;box-shadow:0 3px 16px rgba(23,59,87,.035)}
+.ud-header .ud-brand{display:flex;align-items:center;min-width:0}
+.ud-header .brand-logo{width:260px;height:54px;max-height:54px;object-fit:contain;object-position:left center}
+.ud-logout{min-height:42px;padding:0 17px;border-radius:10px;font-size:13px;font-weight:700;gap:9px}
+.ud-logout span{font-size:17px;line-height:1}
+.ud-logout:hover{background:#eff7fc;border-color:#b9dff4;color:#176a9d}
+.ud-sidebar{background:#173b57!important;border:0!important;border-radius:20px!important;padding:22px 17px!important;box-shadow:0 12px 32px rgba(23,59,87,.12)!important}
+.ud-user{border-bottom-color:rgba(255,255,255,.18)!important;padding:9px 7px 20px!important}
+.ud-user strong{color:#fff!important;font-size:13px!important}
+.ud-user small{color:#c4d8e7!important;font-size:11px!important}
+.ud-avatar{width:48px!important;height:48px!important;flex-basis:48px!important;border-radius:15px!important;background:#8acbef!important;color:#173b57!important}
+.ud-nav{gap:7px!important;margin-top:20px!important}
+.ud-nav button{padding:13px 12px!important;color:#c2d4e2!important;font-size:13px!important;border-radius:11px!important}
+.ud-nav button.active{background:#eff7fc!important;color:#176a9d!important}
+.ud-nav button:hover:not(.active){background:rgba(255,255,255,.10)!important;color:#fff!important}
+.ud-sidebar-note{background:#f4f8fb!important;color:#64748b!important;font-size:11px!important;line-height:1.65!important;margin-top:25px!important}
+.ud-heading h2{font-size:28px!important;color:#173b57!important}
+.ud-heading p{font-size:13px!important;color:#718096!important}
+.ud-stat{padding:19px!important;border-radius:15px!important;box-shadow:0 4px 18px rgba(23,59,87,.035)!important}
+.ud-stat span{font-size:11px!important}.ud-stat strong{font-size:27px!important;color:#173b57!important}
+.ud-section-head h3{font-size:16px!important}.ud-section-head button{font-size:12px!important;color:#258bcb!important}
+.ud-doc-card{border-radius:15px!important;box-shadow:0 5px 18px rgba(23,59,87,.04)!important}
+.ud-open{background:#258bcb!important;border-radius:9px!important;font-size:11px!important}
+.ud-open:hover{background:#173b57!important}
+.ud-filters input:focus,.ud-filters select:focus{border-color:#8acbef!important;box-shadow:0 0 0 3px rgba(138,203,239,.2)!important}
+#accountMessage{max-width:760px;margin:20px auto}
+@media(max-width:900px){.ud-header{height:70px;min-height:70px}.user-account-layout{margin-top:22px}}
+@media(max-width:600px){.ud-header{padding:0 15px}.ud-header .brand-logo{width:195px;height:44px;max-height:44px}.ud-logout{min-height:38px;padding:0 11px;font-size:11px}.ud-logout span{display:none}.ud-heading h2{font-size:23px!important}}

@@ -72,3 +72,30 @@ body{background:#fff;color:#173B57}
 :focus-visible{outline-color:#258BCB}
 @media(max-width:720px){.hero-art img{min-height:270px;max-height:320px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+
+/* Ajustements de finition — en-tête espace utilisateur */
+.ud-header{
+  position:sticky;top:0;z-index:50;
+  width:100%;box-sizing:border-box;
+}
+.ud-header .ud-brand{flex:1}
+.ud-header .ud-logout{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:132px;min-height:42px;padding:0 16px!important;
+  border:1px solid #d8e5ee!important;border-radius:10px!important;
+  background:#fff!important;color:#244b66!important;
+  font:700 13px/1 "DM Sans",sans-serif!important;
+  box-shadow:0 2px 7px rgba(23,59,87,.04);
+  cursor:pointer;transition:all .18s ease;
+}
+.ud-header .ud-logout span{font-size:17px;line-height:1}
+.ud-header .ud-logout:hover{
+  background:#f0f8fd!important;border-color:#9ccfe9!important;
+  color:#176a9d!important;transform:translateY(-1px);
+  box-shadow:0 5px 14px rgba(37,139,203,.10);
+}
+.ud-header .ud-logout:focus-visible{outline:3px solid rgba(37,139,203,.22);outline-offset:2px}
+@media(max-width:600px){
+  .ud-header .ud-logout{min-width:0;min-height:38px;padding:0 12px!important;font-size:12px!important}
+}

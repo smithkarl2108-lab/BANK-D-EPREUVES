@@ -54,19 +54,82 @@ $("uploadFileCount").textContent=files.length+" / 20 fichiers";$("analyzeBatchBu
 }
 
 async function getWorker(){
-if(worker)return worker;if(!window.Tesseract?.createWorker)throw Error("Moteur OCR non chargé. Vérifie ta connexion et actualise la page.");
-tell("Préparation du moteur OCR gratuit…");worker=await Tesseract.createWorker("fra+eng",1,{logger:m=>{if(m.status==="recognizing text")tell("OCR en cours : "+Math.round((m.progress||0)*100)+" %");}});return worker;
+if(worker)return worker;
+if(!window.Tesseract?.createWorker)throw Error("Moteur OCR non chargé. Vérifie ta connexion et actualise la page.");
+tell("Préparation du moteur OCR français + anglais…");
+worker=await Tesseract.createWorker("fra+eng",1,{logger:m=>{
+if(m.status==="recognizing text")tell("Lecture OCR : "+Math.round((m.progress||0)*100)+" %");
+}});
+return worker;
+}
+// Prépare deux variantes lisibles : contraste renforcé et noir/blanc adaptatif.
+function prepareOcrCanvases(source){
+const w=source.width||source.naturalWidth,h=source.height||source.naturalHeight;
+if(!w||!h)throw Error("Image vide ou illisible.");
+const scale=Math.min(2.5,Math.max(1,2200/Math.max(w,h)));
+const width=Math.round(w*scale),height=Math.round(h*scale);
+const base=document.createElement("canvas");base.width=width;base.height=height;
+const ctx=base.getContext("2d",{willReadFrequently:true});
+ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);ctx.drawImage(source,0,0,width,height);
+const pixels=ctx.getImageData(0,0,width,height),d=pixels.data,hist=new Uint32Array(256);
+for(let i=0;i<d.length;i+=4){
+const y=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);
+hist[y]++;d[i]=d[i+1]=d[i+2]=y;
+}
+let total=width*height,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+let sumB=0,wB=0,maxVariance=-1,threshold=150;
+for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=total-wB;if(!wF)break;sumB+=i*hist[i];const variance=wB*wF*Math.pow(sumB/wB-(sum-sumB)/wF,2);if(variance>maxVariance){maxVariance=variance;threshold=i;}}
+const enhanced=document.createElement("canvas");enhanced.width=width;enhanced.height=height;
+const ectx=enhanced.getContext("2d");ectx.putImageData(pixels,0,0);
+const ed=ectx.getImageData(0,0,width,height),a=ed.data;
+for(let i=0;i<a.length;i+=4){const v=Math.max(0,Math.min(255,(a[i]-128)*1.65+145));a[i]=a[i+1]=a[i+2]=v;}
+ectx.putImageData(ed,0,0);
+const binary=document.createElement("canvas");binary.width=width;binary.height=height;
+const bctx=binary.getContext("2d"),bd=ectx.getImageData(0,0,width,height),b=bd.data;
+for(let i=0;i<b.length;i+=4){const v=b[i]<threshold?0:255;b[i]=b[i+1]=b[i+2]=v;}
+bctx.putImageData(bd,0,0);
+return[enhanced,binary];
+}
+function quality(result){
+const text=String(result?.data?.text||"").trim(),confidence=Number(result?.data?.confidence||0);
+const words=(text.match(/[A-Za-zÀ-ÿ0-9]{2,}/g)||[]).length;
+return confidence+Math.min(25,words*.12)+Math.min(10,text.length/500);
+}
+async function recognizeBest(source,label){
+const w=await getWorker(),variants=prepareOcrCanvases(source),results=[];
+for(let i=0;i<variants.length;i++){
+tell(label+" — passe "+(i+1)+"/"+variants.length+" : amélioration de l'image et reconnaissance…");
+const result=await w.recognize(variants[i]);
+results.push(result);
+}
+const best=results.sort((a,b)=>quality(b)-quality(a))[0];
+return{text:best?.data?.text||"",confidence:Number(best?.data?.confidence||0)};
 }
 async function extract(file){
-if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
+const isPdf=file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf");
+if(isPdf){
 if(!window.pdfjsLib)throw Error("Lecteur PDF non chargé.");
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[],scanned=[];
-for(let n=1;n<=Math.min(pdf.numPages,12);n++){tell("Lecture du PDF : page "+n+"/"+Math.min(pdf.numPages,12));const p=await pdf.getPage(n),tc=await p.getTextContent(),t=tc.items.map(x=>x.str||"").join(" ");if(t.trim().length>25)parts.push(t);else if(n<=5)scanned.push({p,n});}
-if(scanned.length){const w=await getWorker();for(const x of scanned){tell("OCR de la page "+x.n+"…");const v=x.p.getViewport({scale:1.4}),c=document.createElement("canvas");c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await x.p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;const r=await w.recognize(c);parts.push(r.data.text||"");c.width=c.height=1;}}
-return parts.join("\n").slice(0,50000);
+const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
+const maxPages=Math.min(pdf.numPages,20);
+for(let n=1;n<=maxPages;n++){
+tell("Lecture du PDF : page "+n+"/"+maxPages);
+const page=await pdf.getPage(n),tc=await page.getTextContent();
+const nativeText=tc.items.map(x=>x.str||"").join(" ").replace(/\s+/g," ").trim();
+if(nativeText.length>45){parts.push(nativeText);continue;}
+const viewport=page.getViewport({scale:2.1}),canvas=document.createElement("canvas");
+canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+await page.render({canvasContext:canvas.getContext("2d",{willReadFrequently:true}),viewport}).promise;
+const result=await recognizeBest(canvas,"OCR page "+n+"/"+maxPages);
+if(result.text)parts.push(result.text);
+canvas.width=canvas.height=1;
 }
-const w=await getWorker();tell("Lecture de l'image par OCR…");const r=await w.recognize(file);return(r.data.text||"").slice(0,50000);
+if(pdf.numPages>maxPages)tell("Les "+maxPages+" premières pages ont été traitées (PDF de "+pdf.numPages+" pages).","info");
+return parts.join("\n").slice(0,100000);
+}
+const image=await createImageBitmap(file);
+try{const result=await recognizeBest(image,"OCR de l'image");return(result.text||"").slice(0,100000);}
+finally{image.close();}
 }
 function classify(file,text){
 const source=norm(file.name+" "+text),warnings=[];let cls=null,ser=null,variant=null,sub=null;

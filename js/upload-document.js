@@ -66,7 +66,7 @@ return worker;
 function prepareOcrCanvases(source){
 const w=source.width||source.naturalWidth,h=source.height||source.naturalHeight;
 if(!w||!h)throw Error("Image vide ou illisible.");
-const scale=Math.min(2.5,Math.max(1,2200/Math.max(w,h)));
+const scale=Math.min(2.5,Math.max(.75,2200/Math.max(w,h)));
 const width=Math.round(w*scale),height=Math.round(h*scale);
 const base=document.createElement("canvas");base.width=width;base.height=height;
 const ctx=base.getContext("2d",{willReadFrequently:true});

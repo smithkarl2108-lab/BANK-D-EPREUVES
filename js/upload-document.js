@@ -53,9 +53,25 @@ files.forEach((f,i)=>{const row=document.createElement("div");row.className="upl
 $("uploadFileCount").textContent=files.length+" / 20 fichiers";$("analyzeBatchButton").disabled=!files.length;
 }
 
+async function loadExternalScript(src,globalName){
+if(window[globalName])return;
+if(!window.__bankScriptLoads)window.__bankScriptLoads={};
+if(!window.__bankScriptLoads[src]){
+window.__bankScriptLoads[src]=new Promise((resolve,reject)=>{
+const script=document.createElement("script");script.src=src;script.async=true;
+script.onload=resolve;script.onerror=()=>{delete window.__bankScriptLoads[src];reject(Error("Impossible de charger le module nécessaire. Vérifie ta connexion."));};
+document.head.append(script);
+});
+}
+await window.__bankScriptLoads[src];
+if(!window[globalName])throw Error("Le module externe n'a pas pu être initialisé.");
+}
+async function ensurePdfJs(){await loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib");}
+async function ensureTesseract(){await loadExternalScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","Tesseract");}
 async function getWorker(){
 if(worker)return worker;
-if(!window.Tesseract?.createWorker)throw Error("Moteur OCR non chargé. Vérifie ta connexion et actualise la page.");
+await ensureTesseract();
+if(!window.Tesseract?.createWorker)throw Error("Moteur OCR indisponible.");
 tell("Préparation du moteur OCR français + anglais…");
 worker=await Tesseract.createWorker("fra+eng",1,{logger:m=>{
 if(m.status==="recognizing text")tell("Lecture OCR : "+Math.round((m.progress||0)*100)+" %");
@@ -108,6 +124,7 @@ return{text:best?.data?.text||"",confidence:Number(best?.data?.confidence||0)};
 async function extract(file){
 const isPdf=file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf");
 if(isPdf){
+await ensurePdfJs();
 if(!window.pdfjsLib)throw Error("Lecteur PDF non chargé.");
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];

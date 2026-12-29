@@ -276,7 +276,7 @@ ev.preventDefault();const selected=items.map((item,i)=>({item,i,card:$("uploadAn
 if(!selected.length){tell("Aucune fiche confirmée à envoyer.","error");return;}
 $("uploadSubmit").disabled=true;$("analyzeBatchButton").disabled=true;const {data:{session:s}}=await db.auth.getSession();if(!s){tell("Session expirée. Reconnecte-toi.","error");return;}
 let sent=0;const errors=[];
-for(const x of selected){const item=x.item,v=values(x.card);let correctionPath=null;try{
+for(const x of selected){const item=x.item,v=values(x.card);let correctionPath=null,correctionMayBeLinked=false;try{
 if(!item.uploaded||!item.path||!item.hash||!v.title||!v.offering||!v.valid)throw Error("Fiche incomplète ou fichier non téléversé.");
 if(v.correctionFile){
  const correction=v.correctionFile;
@@ -286,15 +286,16 @@ if(v.correctionFile){
  correctionPath=s.user.id+"/"+crypto.randomUUID()+"/"+crypto.randomUUID()+"-"+safeCorrection;
  const correctionUpload=await db.storage.from("documents").upload(correctionPath,correction,{contentType:mime(correction),upsert:false});
  if(correctionUpload.error)throw correctionUpload.error;
+ correctionMayBeLinked=true;
  const {data:documentId,error}=await db.rpc("submit_exam_document_multi_series_v2",{p_title:v.title,p_description:v.description||null,p_document_type:v.type,p_class_id:v.classId,p_series_id:v.seriesId,p_series_ids:v.seriesIds,p_offering_id:v.offering.id,p_subject_id:v.subjectId,p_exam_year:v.year?Number(v.year):null,p_sequence_number:v.sequenceNumber?Number(v.sequenceNumber):null,p_storage_path:item.path,p_original_name:item.file.name,p_mime_type:item.mime,p_file_size:item.file.size,p_sha256:item.hash,p_extra_class_ids:v.extraClassIds,p_sequence_label:v.sequenceLabel||null,p_exam_category:v.examCategory,p_exam_category_label:v.examCategory==="autre"?(v.examCategoryLabel||null):null,p_correction_storage_path:correctionPath,p_correction_original_name:correction.name,p_correction_mime_type:mime(correction),p_correction_file_size:correction.size,p_correction_sha256:correctionHash});
- if(error)throw error;
+ if(error){correctionMayBeLinked=false;throw error;}
  item.sent=true;sent++;
 }else{
  const {data:documentId,error}=await db.rpc("submit_exam_document_multi_series_v2",{p_title:v.title,p_description:v.description||null,p_document_type:v.type,p_class_id:v.classId,p_series_id:v.seriesId,p_series_ids:v.seriesIds,p_offering_id:v.offering.id,p_subject_id:v.subjectId,p_exam_year:v.year?Number(v.year):null,p_sequence_number:v.sequenceNumber?Number(v.sequenceNumber):null,p_storage_path:item.path,p_original_name:item.file.name,p_mime_type:item.mime,p_file_size:item.file.size,p_sha256:item.hash,p_extra_class_ids:v.extraClassIds,p_sequence_label:v.sequenceLabel||null,p_exam_category:v.examCategory,p_exam_category_label:v.examCategory==="autre"?(v.examCategoryLabel||null):null});
  if(error)throw error;
  item.sent=true;sent++;
 }
-}catch(e){if(typeof correctionPath==="string"&&correctionPath){const cleanup=await db.storage.from("documents").remove([correctionPath]);if(cleanup.error)console.error("Nettoyage du corrigé temporaire impossible :",cleanup.error);}errors.push(item.file.name+" : "+(e.message||String(e)));}}
+}catch(e){if(!correctionMayBeLinked&&typeof correctionPath==="string"&&correctionPath){const cleanup=await db.storage.from("documents").remove([correctionPath]);if(cleanup.error)console.error("Nettoyage du corrigé temporaire impossible :",cleanup.error);}errors.push(item.file.name+" : "+(e.message||String(e)));}}
 if(sent){
 const keep=items.map((item,i)=>({item,card:$("uploadAnalysisResults").querySelector('[data-index="'+i+'"]')})).filter(x=>!x.item.sent);
 items.splice(0,items.length,...keep.map(x=>x.item));files.splice(0,files.length,...keep.map(x=>x.item.file));$("uploadAnalysisResults").replaceChildren();

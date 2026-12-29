@@ -126,3 +126,30 @@
 .upload-series-option{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #c6dced;border-radius:9px;background:#fff;color:#244760;cursor:pointer}
 .upload-series-option:has(input:checked){border-color:#258bcb;background:#eaf6ff;color:#135b89}
 .upload-series-option input{accent-color:#258bcb;width:16px;height:16px}
+
+/* Edition des épreuves publiées et gestion des pièces jointes */
+.admin-catalog-action{border:1px solid #d7e5f2;background:#f5faff;color:#17649a;border-radius:8px;padding:7px 10px;font:700 10px "DM Sans";cursor:pointer}
+.admin-catalog-action.danger{border-color:#f0d7d2;background:#fff8f6;color:#b4432f}
+.admin-catalog-action:disabled{opacity:.5;cursor:wait}
+.admin-edit-dialog{width:min(760px,calc(100vw - 28px));max-height:90vh;border:1px solid var(--adm-line);border-radius:18px;padding:0;box-shadow:0 24px 90px #0b1f3a35;color:var(--adm-ink)}
+.admin-edit-dialog::backdrop{background:#0b1f3a80;backdrop-filter:blur(3px)}
+.admin-edit-form{padding:24px;display:grid;gap:13px;overflow:auto;max-height:90vh}
+.admin-edit-heading{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding-bottom:13px;border-bottom:1px solid var(--adm-line)}
+.admin-edit-heading h2{margin:6px 0;color:var(--adm-navy);font:800 20px Manrope}
+.admin-edit-heading p{margin:0;color:var(--adm-muted);font-size:11px;line-height:1.6}
+.admin-edit-close{border:0;background:#f1f5fa;border-radius:9px;width:34px;height:34px;font-size:22px;cursor:pointer;color:#50647b}
+.admin-edit-form>label,.admin-edit-grid label{display:grid;gap:6px;color:#415a74;font-size:11px;font-weight:700}
+.admin-edit-form input,.admin-edit-form textarea,.admin-edit-form select{width:100%;min-width:0;border:1px solid #dce5ef;border-radius:9px;padding:10px;background:#fff;color:var(--adm-ink);font:12px "DM Sans"}
+.admin-edit-form select[multiple]{height:116px}
+.admin-edit-form small{font-size:10px;color:#7d8ea2;font-weight:500}
+.admin-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-edit-files{padding:14px;border:1px solid #d9e8f5;border-radius:12px;background:#f7fbff;display:grid;gap:10px}
+.admin-edit-files>strong{font-size:12px;color:#24415d}
+.admin-edit-files p{font-size:10px;color:#71849a;margin:0;line-height:1.6}
+.admin-edit-files label{display:grid;gap:6px;color:#415a74;font-size:11px;font-weight:700}
+.admin-edit-feedback{min-height:18px;margin:0;color:#17649a;font-size:11px}
+.admin-edit-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:6px}
+.admin-edit-actions button{border:1px solid var(--adm-line);border-radius:9px;padding:10px 15px;background:#fff;color:#40566f;font:700 11px "DM Sans";cursor:pointer}
+.admin-edit-actions .admin-edit-save{background:var(--adm-navy);border-color:var(--adm-navy);color:#fff}
+.admin-edit-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.admin-edit-form{padding:17px}.admin-edit-grid{grid-template-columns:1fr}}

@@ -210,7 +210,7 @@ const compatible=seriesIds.length
  ? seriesIds.some(id=>cat.offerings.some(o=>o.class_id===classId&&o.series_id===id&&o.variant_id===variantId&&cat.links.some(l=>l.offering_id===o.id&&l.subject_id===v("subject")&&l.is_active!==false)))
  : !!offering&&cat.links.some(l=>l.offering_id===offering.id&&l.subject_id===v("subject")&&l.is_active!==false);
 const sequenceChoice=v("sequence");
-return{title:v("title"),type:v("type"),classId,extraClassIds,seriesId,seriesIds,subjectId:v("subject"),offering,valid:!!offering&&compatible,year:v("year"),sequenceNumber:/^[1-5]$/.test(sequenceChoice)?sequenceChoice:"",sequenceLabel:sequenceChoice==="autre"?(v("sequence-label")||"Autre"):"",examCategory:v("exam-category")||"entrainement",examCategoryLabel:v("category-label"),description:v("description"),variantRequired:card.querySelector('[data-f="variant"]').required,variantId};
+return{title:v("title"),type:v("type"),classId,extraClassIds,seriesId,seriesIds,subjectId:v("subject"),offering,valid:!!offering&&compatible,year:v("year"),sequenceNumber:/^[1-5]$/.test(sequenceChoice)?sequenceChoice:"",sequenceLabel:sequenceChoice==="autre"?(v("sequence-label")||"Autre"):"",examCategory:v("exam-category")||"entrainement",examCategoryLabel:v("category-label"),description:v("description"),variantRequired:card.querySelector('[data-f="variant"]').required,variantId,correctionFile:card.querySelector('[data-f="correction-file"]')?.files?.[0]||null};
 }
 function render(item,i){
 const a=item.analysis||{},card=document.createElement("article");card.className="upload-analysis-card";card.dataset.index=i;
@@ -227,10 +227,20 @@ card.innerHTML='<div class="upload-analysis-heading"><div><strong>'+esc(item.fil
 '<label>Année<input data-f="year" type="number" min="1950" max="2100" value="'+esc(a.exam_year||"")+'"></label>'+
 '<label>Épreuve / Séquence<select data-f="sequence"><option value="">Non précisée</option><option value="1">Première séquence</option><option value="2">Deuxième séquence</option><option value="3">Troisième séquence</option><option value="4">Quatrième séquence</option><option value="5">Cinquième séquence</option><option value="autre">Autre</option></select></label><label>Nature de l\'épreuve<select data-f="exam-category"><option value="entrainement">Entraînement / révision</option><option value="blanc">Examen blanc</option><option value="officiel">Examen officiel</option><option value="autre">Autre</option></select></label></div><label data-wrap="sequence-label" hidden>Précision sur la séquence (facultatif)<input data-f="sequence-label" maxlength="100" placeholder="Ex. composition trimestrielle"></label><label data-wrap="category-label" hidden>Précision (facultative)<input data-f="category-label" maxlength="120" placeholder="Tu peux laisser vide"></label>'+
 '<label class="upload-description-label">Description<input data-f="description" maxlength="1000" value=""></label>'+
+'<div class="upload-correction-field"><label>Corrigé associé (facultatif)<input data-f="correction-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"></label><small>Ajoute ici le corrigé de cette épreuve. Il sera rattaché au même dépôt, et non créé comme une épreuve séparée.</small><span data-f="correction-name">Aucun corrigé ajouté.</span></div>'+
 '<p class="upload-summary"><strong>Extrait :</strong> '+esc(a.summary||"Aucun texte exploitable.")+'</p>'+
 '<div class="upload-card-actions"><button class="confirm-one" type="button">Confirmer cette fiche</button><span class="upload-card-note">'+(item.uploaded?"Fichier privé téléversé":"Téléversé uniquement après confirmation")+'</span></div>';
 $("uploadAnalysisResults").append(card);setupCard(card,a);
 card.addEventListener("input",e=>{if(e.target.matches("input,select")){item.confirmed=false;const st=card.querySelector(".upload-analysis-state");st.textContent="À vérifier";st.className="upload-analysis-state warning";card.querySelector(".confirm-one").textContent="Confirmer cette fiche";updateProgress();}});
+const correctionInput=card.querySelector('[data-f="correction-file"]');
+correctionInput.addEventListener("change",()=>{
+ const file=correctionInput.files?.[0]||null;
+ const label=card.querySelector('[data-f="correction-name"]');
+ if(file&&(!["application/pdf","image/jpeg","image/png","image/webp"].includes(mime(file))||!file.size||file.size>20*1048576)){
+  correctionInput.value="";label.textContent="Fichier refusé : PDF/JPG/PNG/WEBP, 20 Mo maximum.";tell("Le corrigé doit être un PDF, JPG, PNG ou WEBP de 20 Mo maximum.","error");return;
+ }
+ label.textContent=file?file.name+" · "+(file.size/1048576).toFixed(2)+" Mo":"Aucun corrigé ajouté.";
+});
 card.querySelector(".confirm-one").onclick=async()=>{
 const v=values(card);if(!v.title||!v.classId||!v.offering||!v.subjectId||!v.valid||(v.variantRequired&&!v.variantId)||v.extraClassIds.some(id=>{const x=cat.classes.find(c=>c.id===id);return !x||norm(x.name)!==norm(cat.classes.find(c=>c.id===v.classId)?.name)||x.subsystem_id!==cat.classes.find(c=>c.id===v.classId)?.subsystem_id;})){tell("Complète le titre, la classe, la série/option si nécessaire et une matière autorisée.","error");return;}
 if(item.confirmed){item.confirmed=false;const st=card.querySelector(".upload-analysis-state");st.textContent="À vérifier";st.className="upload-analysis-state warning";card.querySelector(".confirm-one").textContent="Confirmer cette fiche";updateProgress();tell("Fiche rouverte pour modification.","info");return;}
@@ -268,10 +278,24 @@ $("uploadSubmit").disabled=true;$("analyzeBatchButton").disabled=true;const {dat
 let sent=0;const errors=[];
 for(const x of selected){const item=x.item,v=values(x.card);try{
 if(!item.uploaded||!item.path||!item.hash||!v.title||!v.offering||!v.valid)throw Error("Fiche incomplète ou fichier non téléversé.");
-const {data:documentId,error}=await db.rpc("submit_exam_document_multi_series_v2",{p_title:v.title,p_description:v.description||null,p_document_type:v.type,p_class_id:v.classId,p_series_id:v.seriesId,p_series_ids:v.seriesIds,p_offering_id:v.offering.id,p_subject_id:v.subjectId,p_exam_year:v.year?Number(v.year):null,p_sequence_number:v.sequenceNumber?Number(v.sequenceNumber):null,p_storage_path:item.path,p_original_name:item.file.name,p_mime_type:item.mime,p_file_size:item.file.size,p_sha256:item.hash,p_extra_class_ids:v.extraClassIds,p_sequence_label:v.sequenceLabel||null,p_exam_category:v.examCategory,p_exam_category_label:v.examCategory==="autre"?(v.examCategoryLabel||null):null});
-if(error)throw error;
-item.sent=true;sent++;
-}catch(e){errors.push(item.file.name+" : "+(e.message||String(e)));}}
+let correctionPath=null;
+if(v.correctionFile){
+ const correction=v.correctionFile;
+ const digest=await crypto.subtle.digest("SHA-256",await correction.arrayBuffer());
+ const correctionHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+ const safeCorrection=correction.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);
+ correctionPath=s.user.id+"/"+crypto.randomUUID()+"/"+crypto.randomUUID()+"-"+safeCorrection;
+ const correctionUpload=await db.storage.from("documents").upload(correctionPath,correction,{contentType:mime(correction),upsert:false});
+ if(correctionUpload.error)throw correctionUpload.error;
+ const {data:documentId,error}=await db.rpc("submit_exam_document_multi_series_v2",{p_title:v.title,p_description:v.description||null,p_document_type:v.type,p_class_id:v.classId,p_series_id:v.seriesId,p_series_ids:v.seriesIds,p_offering_id:v.offering.id,p_subject_id:v.subjectId,p_exam_year:v.year?Number(v.year):null,p_sequence_number:v.sequenceNumber?Number(v.sequenceNumber):null,p_storage_path:item.path,p_original_name:item.file.name,p_mime_type:item.mime,p_file_size:item.file.size,p_sha256:item.hash,p_extra_class_ids:v.extraClassIds,p_sequence_label:v.sequenceLabel||null,p_exam_category:v.examCategory,p_exam_category_label:v.examCategory==="autre"?(v.examCategoryLabel||null):null,p_correction_storage_path:correctionPath,p_correction_original_name:correction.name,p_correction_mime_type:mime(correction),p_correction_file_size:correction.size,p_correction_sha256:correctionHash});
+ if(error)throw error;
+ item.sent=true;sent++;
+}else{
+ const {data:documentId,error}=await db.rpc("submit_exam_document_multi_series_v2",{p_title:v.title,p_description:v.description||null,p_document_type:v.type,p_class_id:v.classId,p_series_id:v.seriesId,p_series_ids:v.seriesIds,p_offering_id:v.offering.id,p_subject_id:v.subjectId,p_exam_year:v.year?Number(v.year):null,p_sequence_number:v.sequenceNumber?Number(v.sequenceNumber):null,p_storage_path:item.path,p_original_name:item.file.name,p_mime_type:item.mime,p_file_size:item.file.size,p_sha256:item.hash,p_extra_class_ids:v.extraClassIds,p_sequence_label:v.sequenceLabel||null,p_exam_category:v.examCategory,p_exam_category_label:v.examCategory==="autre"?(v.examCategoryLabel||null):null});
+ if(error)throw error;
+ item.sent=true;sent++;
+}
+}catch(e){if(typeof correctionPath==="string"&&correctionPath){const cleanup=await db.storage.from("documents").remove([correctionPath]);if(cleanup.error)console.error("Nettoyage du corrigé temporaire impossible :",cleanup.error);}errors.push(item.file.name+" : "+(e.message||String(e)));}}
 if(sent){
 const keep=items.map((item,i)=>({item,card:$("uploadAnalysisResults").querySelector('[data-index="'+i+'"]')})).filter(x=>!x.item.sent);
 items.splice(0,items.length,...keep.map(x=>x.item));files.splice(0,files.length,...keep.map(x=>x.item.file));$("uploadAnalysisResults").replaceChildren();

@@ -10,15 +10,16 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const typeLabel={sujet:"Sujet",corrige:"Corrigé",cours:"Cours",autre:"Autre"};
 const statusLabel={pending:"En attente",published:"Publié",rejected:"Refusé",draft:"Brouillon"};
 const fileRoleLabel={sujet:"Sujet",corrige:"Corrigé"};
+const examCategoryLabel={officiel:"Examen officiel",blanc:"Examen blanc",entrainement:"Entraînement / révision",autre:"Autre"};
 function render(){
  const q=(search.value||"").trim().toLocaleLowerCase("fr"),s=status.value;
- const visible=rows.filter(d=>(!s||d.status===s)&&[d.title,d.class_name,d.series_name,d.subject_name,d.uploader_name,typeLabel[d.document_type]].join(" ").toLocaleLowerCase("fr").includes(q));
+ const visible=rows.filter(d=>(!s||d.status===s)&&[d.title,d.class_name,d.series_name,d.subject_name,d.uploader_name,typeLabel[d.document_type],examCategoryLabel[d.exam_category]].join(" ").toLocaleLowerCase("fr").includes(q));
  root.replaceChildren();
  if(!visible.length){const p=document.createElement("p");p.className="admin-catalog-empty";p.textContent=rows.length?"Aucun document ne correspond à ces filtres.":"Aucun document enregistré pour le moment.";root.append(p);}
  visible.forEach(d=>{
   const item=document.createElement("article");item.className="admin-catalog-row";
   const info=document.createElement("div"),title=document.createElement("div");title.className="admin-catalog-title";title.textContent=d.title||"Document sans titre";
-  const meta=document.createElement("div");meta.className="admin-catalog-meta";meta.textContent=[d.class_name,d.series_name,d.subject_name,typeLabel[d.document_type],d.exam_year||"",d.sequence_number?"Séquence "+d.sequence_number:"",d.uploader_name].filter(Boolean).join(" · ");
+  const meta=document.createElement("div");meta.className="admin-catalog-meta";meta.textContent=[d.class_name,d.series_name,d.subject_name,typeLabel[d.document_type],d.exam_year||"",d.sequence_number?"Séquence "+d.sequence_number:"",d.sequence_label||"",examCategoryLabel[d.exam_category]||"",d.exam_category==="autre"?d.exam_category_label:"",d.uploader_name].filter(Boolean).join(" · ");
   info.append(title,meta);
   const actions=document.createElement("div");actions.className="admin-catalog-actions";
   const pill=document.createElement("span");pill.className="admin-status "+(d.status||"draft");pill.textContent=statusLabel[d.status]||d.status;actions.append(pill);
@@ -54,7 +55,10 @@ function openEditor(doc){
    <div class="admin-edit-grid">
     <label>Type de document<select name="document_type"><option value="sujet">Sujet</option><option value="corrige">Corrigé</option><option value="cours">Cours</option><option value="autre">Autre</option></select></label>
     <label>Année<input name="exam_year" type="number" min="1950" max="2150" value="${esc(doc.exam_year||"")}"></label>
-    <label>Séquence<select name="sequence_number"><option value="">Non précisée</option>${[1,2,3,4,5].map(n=>'<option value="'+n+'">Séquence '+n+'</option>').join("")}</select></label>
+    <label>Séquence<select name="sequence_number"><option value="">Non précisée</option>${[1,2,3,4,5].map(n=>'<option value="'+n+'">Séquence '+n+'</option>').join("")}<option value="autre">Autre</option></select></label>
+    <label>Précision sur la séquence (facultatif)<input name="sequence_label" maxlength="100" placeholder="Laisser vide si inutile"></label>
+    <label>Nature de l'épreuve<select name="exam_category"><option value="entrainement">Entraînement / révision</option><option value="blanc">Examen blanc</option><option value="officiel">Examen officiel</option><option value="autre">Autre</option></select></label>
+    <label>Précision sur la nature (facultatif)<input name="exam_category_label" maxlength="120" placeholder="Laisser vide si tu choisis Autre"></label>
     <label>Classe<select name="school_class_id">${optionRows(classes,doc.school_class_id)}</select></label>
    </div>
    <label>Séries ciblées <small>(maintenir Ctrl pour sélectionner plusieurs séries)</small><select name="target_series_ids" multiple size="5">${series.map(x=>'<option value="'+esc(x.id)+'" '+(currentSeries.includes(x.id)?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select></label>
@@ -70,7 +74,11 @@ function openEditor(doc){
    <div class="admin-edit-actions"><button type="button" class="admin-edit-cancel">Annuler</button><button type="submit" class="admin-edit-save">Enregistrer les modifications</button></div>
   </form>`;
  const form=dialog.querySelector("form"),feedback=dialog.querySelector(".admin-edit-feedback"),save=dialog.querySelector(".admin-edit-save");
- form.elements.document_type.value=doc.document_type||"sujet";form.elements.sequence_number.value=doc.sequence_number||"";
+ form.elements.document_type.value=doc.document_type||"sujet";
+form.elements.sequence_number.value=doc.sequence_number|| (doc.sequence_label?"autre":"");
+form.elements.sequence_label.value=doc.sequence_label==="Autre"?"":(doc.sequence_label||"");
+form.elements.exam_category.value=doc.exam_category||"entrainement";
+form.elements.exam_category_label.value=doc.exam_category_label||"";
  const close=()=>dialog.close();dialog.querySelector(".admin-edit-close").onclick=close;dialog.querySelector(".admin-edit-cancel").onclick=close;
  form.addEventListener("submit",async event=>{
   event.preventDefault();save.disabled=true;feedback.textContent="Enregistrement…";
@@ -93,7 +101,9 @@ function openEditor(doc){
    const seriesIds=Array.from(form.elements.target_series_ids.selectedOptions).map(x=>x.value);
    const result=await api("admin-update-document",{documentId:doc.id,updates:{
     title,description,document_type:form.elements.document_type.value,
-    exam_year:form.elements.exam_year.value,sequence_number:form.elements.sequence_number.value,
+    exam_year:form.elements.exam_year.value,sequence_number:form.elements.sequence_number.value==="autre"?"":form.elements.sequence_number.value,
+    sequence_label:form.elements.sequence_number.value==="autre"?(form.elements.sequence_label.value.trim()||"Autre"):"",
+    exam_category:form.elements.exam_category.value,exam_category_label:form.elements.exam_category_label.value.trim(),
     school_class_id:form.elements.school_class_id.value,subject_id:form.elements.subject_id.value,
     target_series_ids:seriesIds
    },newFiles});
@@ -108,7 +118,7 @@ function openEditor(doc){
 async function load(){
  root.textContent="Chargement des documents…";
  const [dataResult,classesResult,seriesResult,subjectsResult]=await Promise.all([
-  db.from("documents").select("id,title,description,document_type,status,exam_year,sequence_number,created_at,published_at,updated_at,school_class_id,series_id,target_series_ids,subject_id,uploader_id,school_classes(name),series(name),subjects(name),document_files(id,storage_path,original_name,bucket_id,file_role)").order("created_at",{ascending:false}).limit(500),
+  db.from("documents").select("id,title,description,document_type,exam_category,exam_category_label,exam_year,sequence_number,sequence_label,created_at,published_at,updated_at,school_class_id,series_id,target_series_ids,subject_id,uploader_id,school_classes(name),series(name),subjects(name),document_files(id,storage_path,original_name,bucket_id,file_role)").order("created_at",{ascending:false}).limit(500),
   db.from("school_classes").select("id,name").eq("is_active",true).order("level_order").order("name"),
   db.from("series").select("id,name").eq("is_active",true).order("name"),
   db.from("subjects").select("id,name").eq("is_active",true).order("name")

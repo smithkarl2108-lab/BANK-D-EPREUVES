@@ -281,6 +281,7 @@ $("uploadSubmit").disabled=true;$("analyzeBatchButton").disabled=true;const {dat
 let sent=0;const errors=[];
 for(const x of selected){const item=x.item,v=values(x.card);let correctionPath=null,correctionMayBeLinked=false;try{
 if(!item.uploaded||!item.path||!item.hash||!v.title||!v.offering||!v.valid)throw Error("Fiche incomplète ou fichier non téléversé.");
+if(v.correctionFile&&v.type!=="sujet")throw Error("Pour joindre un corrigé, le document principal doit être de type Sujet.");
 if(v.correctionFile){
  const correction=v.correctionFile;
  const digest=await crypto.subtle.digest("SHA-256",await correction.arrayBuffer());

@@ -19,7 +19,7 @@
   <script src="js/upload-document.js?v=20261229-5" defer></script>
   <script src="js/admin-dashboard.js?v=20261209-1" defer></script>
   <script src="js/admin-documents.js?v=20261229-3" defer></script>
-  <script src="js/admin-catalog.js?v=20261229-6" defer></script>
+  <script src="js/admin-catalog.js?v=20261229-7" defer></script>
   <script src="js/admin-overview.js?v=20261211-2" defer></script>
   <script src="js/password-visibility.js" defer></script>
 </head>
@@ -33,7 +33,7 @@
       <div class="admin-nav-label">ESPACE ADMINISTRATEUR</div>
       <nav class="admin-menu" aria-label="Navigation administrateur">
         <button class="admin-menu-item active" data-view="overview"><span class="admin-menu-icon">▦</span>Vue d'ensemble</button>
-        <button class="admin-menu-item" data-view="docs"><span class="admin-menu-icon">▤</span>Documents<span class="admin-menu-count" id="pendingBadge">0</span></button>
+        <button class="admin-menu-item" data-view="docs"><span class="admin-menu-icon">▤</span>Gérer les épreuves<span class="admin-menu-count" id="pendingBadge">0</span></button>
         <button class="admin-menu-item" data-view="users"><span class="admin-menu-icon">♙</span>Utilisateurs</button>
         <button class="admin-menu-item" data-view="resets"><span class="admin-menu-icon">↻</span>Réinitialisations</button>
         <button class="admin-menu-item" data-view="upload"><span class="admin-menu-icon">＋</span>Déposer des épreuves</button>
@@ -78,19 +78,19 @@
         </section>
 
         <section class="admin-view" id="view-docs">
-          <div class="admin-page-heading"><div><span class="admin-eyebrow">BIBLIOTHÈQUE</span><h1>Gestion des documents</h1><p>Consulte les dépôts et suis leur statut de publication.</p></div><button class="admin-button admin-button-outline" id="catalogRefresh" type="button">↻ Actualiser</button></div>
-          <article class="admin-panel admin-document-panel">
-            <div class="admin-panel-heading"><div><h2>Épreuves en attente</h2><p>Valide ou refuse les nouveaux dépôts.</p></div><div class="admin-panel-actions"><span class="admin-count" id="pendingCountLabel">—</span><button class="admin-button admin-button-outline" id="pendingRefresh" type="button">↻ Actualiser</button></div></div>
-            <section id="adminDocumentsPanel" hidden><div id="adminDocumentStats" class="admin-document-stats"></div><div id="pendingDocuments"><p>Chargement…</p></div></section>
-          </article>
+          <div class="admin-page-heading"><div><span class="admin-eyebrow">BIBLIOTHÈQUE</span><h1>Gérer toutes les épreuves</h1><p>Retrouve chaque épreuve déposée pour la modifier, remplacer ses fichiers ou la supprimer.</p></div><button class="admin-button admin-button-outline" id="catalogRefresh" type="button">↻ Actualiser</button></div>
           <article class="admin-panel admin-catalog-panel">
-            <div class="admin-panel-heading"><div><h2>Tous les documents</h2><p>Documents enregistrés dans la base de données.</p></div></div>
-            <div class="admin-toolbar">
+            <div class="admin-panel-heading"><div><h2>Mes épreuves — gestion complète</h2><p>Utilise les boutons à droite de chaque épreuve pour la modifier ou la supprimer, quel que soit son statut.</p></div></div>
+            <div class="admin-catalog-guide"><strong>Tu es au bon endroit pour gérer tes dépôts.</strong><span>Chaque ligne possède les commandes « Modifier » et « Supprimer ». Les épreuves publiées sont également modifiables et supprimables.</span></div><div class="admin-toolbar">
               <label class="admin-search"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Rechercher un titre, une classe ou une matière"></label>
               <select id="catalogStatus" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><option value="pending">En attente</option><option value="published">Publié</option><option value="rejected">Refusé</option><option value="draft">Brouillon</option></select>
             </div>
             <div id="catalogRows" class="admin-catalog-list"><p>Chargement des documents…</p></div>
             <p class="admin-list-count" id="catalogCount"></p>
+          </article>
+          <article class="admin-panel admin-document-panel">
+            <div class="admin-panel-heading"><div><h2>Épreuves en attente</h2><p>Valide ou refuse les nouveaux dépôts.</p></div><div class="admin-panel-actions"><span class="admin-count" id="pendingCountLabel">—</span><button class="admin-button admin-button-outline" id="pendingRefresh" type="button">↻ Actualiser</button></div></div>
+            <section id="adminDocumentsPanel" hidden><div id="adminDocumentStats" class="admin-document-stats"></div><div id="pendingDocuments"><p>Chargement…</p></div></section>
           </article>
           <article class="admin-panel admin-catalog-panel admin-activity-panel">
             <div class="admin-panel-heading"><div><h2>Journal de traçabilité</h2><p>Historique des créations, modifications, publications, retraits et suppressions.</p></div><button class="admin-button admin-button-outline" id="activityRefresh" type="button">↻ Actualiser</button></div>

@@ -58,7 +58,7 @@ async function loadResources() {
   const { data, error } = await client
     .from("documents")
     .select(`
-      id,title,description,document_type,exam_year,sequence_number,published_at,updated_at,
+      id,title,description,document_type,exam_category,exam_category_label,exam_year,sequence_number,sequence_label,published_at,updated_at,
       school_class_id,series_id,target_series_ids,subject_id,
       school_classes(name),series(name),subjects(name),
       document_files(id,storage_path,original_name,mime_type,file_role)
@@ -121,7 +121,7 @@ function renderResources() {
 
   const filtered = resources.filter((item) => {
     const searchable = [item.title, item.description, item.className, item.seriesName,
-      item.subjectName, item.typeLabel, item.yearLabel, item.sequence_number]
+      item.subjectName, item.typeLabel, item.yearLabel, item.sequence_number, item.sequence_label, item.exam_category, item.exam_category_label]
       .join(" ").toLocaleLowerCase("fr");
     return searchable.includes(query)
       && (!selectedClass || item.classIds?.includes(selectedClass) || item.school_class_id === selectedClass)
@@ -140,7 +140,9 @@ function renderResources() {
 
   elements.grid.innerHTML = filtered.map((item) => {
     const meta = [item.className, item.seriesName, item.subjectName].filter(Boolean).join(" · ");
-    const sequence = item.sequence_number ? ` · Séquence ${item.sequence_number}` : "";
+    const sequence = item.sequence_number ? ` · Séquence ${item.sequence_number}` : (item.sequence_label ? ` · ${escapeHTML(item.sequence_label)}` : "");
+    const category = ({officiel:"Examen officiel",blanc:"Examen blanc",entrainement:"Entraînement / révision",autre:"Autre"})[item.exam_category] || "Entraînement / révision";
+    const categoryText = item.exam_category==="autre" && item.exam_category_label ? category+" : "+item.exam_category_label : category;
     const wasUpdated = item.updated_at && item.published_at && new Date(item.updated_at).getTime() > new Date(item.published_at).getTime() + 3000;
     const updateLabel = wasUpdated ? `<p class="resource-updated">Mis à jour le ${escapeHTML(new Date(item.updated_at).toLocaleDateString("fr-FR"))}</p>` : "";
     const files = item.files.length
@@ -150,7 +152,7 @@ function renderResources() {
       <article class="resource-card">
         <span class="resource-meta">${escapeHTML(meta)}</span>
         <h3>${escapeHTML(item.title)}</h3>
-        <p>${escapeHTML(item.typeLabel)} · ${escapeHTML(item.yearLabel)}${escapeHTML(sequence)}</p>
+        <p>${escapeHTML(item.typeLabel)} · ${escapeHTML(categoryText)} · ${escapeHTML(item.yearLabel)}${escapeHTML(sequence)}</p>
         ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ""}
         ${updateLabel}
         <div class="resource-actions">${files}</div>

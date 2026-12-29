@@ -171,9 +171,9 @@ const get=k=>card.querySelector('[data-f="'+k+'"]'),sub=get("subsystem"),cl=get(
 function selectedSeries(){return Array.from(seBox.querySelectorAll("input:checked")).map(x=>x.value);}
 function subjects(pre){
 const ids=selectedSeries(),offers=ids.length?ids.map(id=>cat.offerings.find(o=>o.class_id===cl.value&&o.series_id===id&&o.variant_id===(va.value||null))):cat.offerings.filter(o=>o.class_id===cl.value&&!o.series_id&&o.variant_id===(va.value||null));
-const sets=offers.length===(ids.length||1)?offers.map(o=>new Set(cat.links.filter(x=>x.offering_id===o.id&&x.is_active!==false).map(x=>x.subject_id))):[];
-const common=sets.length?[...sets[0]].filter(id=>sets.every(s=>s.has(id))):[];
-const rows=common.map(id=>{const s=cat.subjects.find(z=>z.id===id);const optional=offers.some(o=>cat.links.some(x=>x.offering_id===o.id&&x.subject_id===id&&x.is_optional));return s?{id:s.id,name:s.name+(optional?" — Optionnelle":"")}:null;}).filter(Boolean);
+const validOffers=offers.filter(Boolean);
+const subjectIds=new Set(cat.links.filter(x=>validOffers.some(o=>o.id===x.offering_id)&&x.is_active!==false).map(x=>x.subject_id));
+const rows=[...subjectIds].map(id=>{const s=cat.subjects.find(z=>z.id===id);const optional=validOffers.some(o=>cat.links.some(x=>x.offering_id===o.id&&x.subject_id===id&&x.is_optional));return s?{id:s.id,name:s.name+(optional?" — Optionnelle":"")}:null;}).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
 su.innerHTML=opts(rows,"Choisir la matière");su.disabled=!rows.length;if(pre&&rows.some(x=>x.id===pre))su.value=pre;drawExtraClasses();
 }
 function variants(pre){
@@ -198,7 +198,9 @@ function values(card){
 const v=k=>card.querySelector('[data-f="'+k+'"]')?.value.trim()||"",classId=v("class"),seriesIds=Array.from(card.querySelectorAll("[data-f=series-list] input:checked")).map(x=>x.value),seriesId=seriesIds[0]||null,variantId=v("variant")||null;
 const offering=cat.offerings.find(o=>o.class_id===classId&&o.series_id===seriesId&&o.variant_id===variantId);
 const extraClassIds=Array.from(card.querySelectorAll("[data-f=extra-classes] input[type=checkbox]:checked")).map(x=>x.value);
-const compatible=seriesIds.every(id=>cat.offerings.some(o=>o.class_id===classId&&o.series_id===id&&o.variant_id===variantId&&cat.links.some(l=>l.offering_id===o.id&&l.subject_id===v("subject"))));
+const compatible=seriesIds.length
+ ? seriesIds.some(id=>cat.offerings.some(o=>o.class_id===classId&&o.series_id===id&&o.variant_id===variantId&&cat.links.some(l=>l.offering_id===o.id&&l.subject_id===v("subject")&&l.is_active!==false)))
+ : !!offering&&cat.links.some(l=>l.offering_id===offering.id&&l.subject_id===v("subject")&&l.is_active!==false);
 return{title:v("title"),type:v("type"),classId,extraClassIds,seriesId,seriesIds,subjectId:v("subject"),offering,valid:!!offering&&compatible,year:v("year"),sequence:v("sequence"),description:v("description"),variantRequired:card.querySelector('[data-f="variant"]').required,variantId};
 }
 function render(item,i){

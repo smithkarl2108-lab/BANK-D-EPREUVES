@@ -24,7 +24,12 @@ function render(){
   const actions=document.createElement("div");actions.className="admin-catalog-actions";
   const pill=document.createElement("span");pill.className="admin-status "+(d.status||"draft");pill.textContent=statusLabel[d.status]||d.status;actions.append(pill);
   (d.files||[]).forEach(file=>{const a=document.createElement("a");a.className="admin-file-link";a.href=file.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=(fileRoleLabel[file.role]||"Fichier")+" ↗";actions.append(a);});
+  const history=document.createElement("button");history.type="button";history.className="admin-catalog-action";history.textContent="Historique";history.onclick=()=>showHistory(d,history);
   const edit=document.createElement("button");edit.type="button";edit.className="admin-catalog-action";edit.textContent="Modifier";edit.onclick=()=>openEditor(d);
+  actions.append(history);
+  if(d.status==="published"||d.status==="rejected"){
+   const statusButton=document.createElement("button");statusButton.type="button";statusButton.className="admin-catalog-action";statusButton.textContent=d.status==="published"?"Retirer de la bibliothèque":"Remettre en attente";statusButton.onclick=()=>changeStatus(d,statusButton);actions.append(statusButton);
+  }
   const del=document.createElement("button");del.type="button";del.className="admin-catalog-action danger";del.textContent="Supprimer";del.onclick=()=>deleteDocument(d,del);
   actions.append(edit,del);item.append(info,actions);root.append(item);
  });
@@ -34,6 +39,45 @@ async function api(action,extra={}){
  const {data:{session}}=await db.auth.getSession();if(!session)throw Error("Session expirée. Reconnecte-toi.");
  const res=await fetch(cfg.url+"/functions/v1/account",{method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.publishableKey,Authorization:"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});
  const out=await res.json().catch(()=>({}));if(!res.ok)throw Error(out.error||"Action impossible.");return out;
+}
+async function changeStatus(doc,button){
+ const nextStatus=doc.status==="published"?"pending":"pending";
+ const message=doc.status==="published"
+  ?"Retirer cette épreuve de la bibliothèque publique ? Elle restera enregistrée et pourra être republiée après vérification."
+  :"Remettre cette épreuve dans la file de validation ?";
+ if(!confirm(message))return;
+ button.disabled=true;
+ try{await api("admin-set-document-status",{documentId:doc.id,status:nextStatus});await load();}
+ catch(e){button.disabled=false;alert(e.message);}
+}
+async function showHistory(doc,button){
+ button.disabled=true;
+ try{
+  const {history=[]}=await api("admin-document-history",{documentId:doc.id});
+  const dialog=document.createElement("dialog");dialog.className="admin-edit-dialog admin-history-dialog";
+  const form=document.createElement("div");form.className="admin-edit-form";
+  const heading=document.createElement("div");heading.className="admin-edit-heading";
+  const intro=document.createElement("div");const eyebrow=document.createElement("span");eyebrow.className="admin-eyebrow";eyebrow.textContent="TRAÇABILITÉ ADMINISTRATEUR";
+  const title=document.createElement("h2");title.textContent="Historique de l'épreuve";
+  const subtitle=document.createElement("p");subtitle.textContent=doc.title||"Épreuve sans titre";
+  intro.append(eyebrow,title,subtitle);
+  const close=document.createElement("button");close.type="button";close.className="admin-edit-close";close.textContent="×";close.setAttribute("aria-label","Fermer");close.onclick=()=>dialog.close();
+  heading.append(intro,close);form.append(heading);
+  if(!history.length){const empty=document.createElement("p");empty.textContent="Aucune action antérieure enregistrée pour cette épreuve.";form.append(empty);}
+  const labels={created:"Création du dépôt",updated:"Modification de l'épreuve",published:"Publication",unpublished:"Retrait de la bibliothèque",rejected:"Refus du dépôt",deleted:"Suppression"};
+  const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?"Date inconnue":d.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});};
+  history.forEach(event=>{
+   const card=document.createElement("article");card.className="admin-history-event";
+   const h=document.createElement("h3");h.textContent=labels[event.action]||event.action;
+   const who=document.createElement("p");who.textContent=(event.actor_label||"Compte inconnu")+" · "+date(event.created_at);
+   const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Voir les détails de cette action";
+   const pre=document.createElement("pre");pre.textContent=JSON.stringify({champsModifies:event.details?.changedFields||[],fichiersRemplaces:event.details?.replacedFiles||[],motif:event.details?.reviewNote||null,avant:event.before_data,apres:event.after_data},null,2);
+   details.append(summary,pre);card.append(h,who,details);form.append(card);
+  });
+  const footer=document.createElement("div");footer.className="admin-edit-actions";const done=document.createElement("button");done.type="button";done.className="admin-edit-cancel";done.textContent="Fermer";done.onclick=()=>dialog.close();footer.append(done);form.append(footer);
+  dialog.append(form);dialog.addEventListener("close",()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+ }catch(e){alert(e.message);}
+ finally{button.disabled=false;}
 }
 async function deleteDocument(doc,button){
  if(!confirm("Supprimer définitivement « "+(doc.title||"cette épreuve")+" » ainsi que ses fichiers joints ? Cette action ne peut pas être annulée."))return;

@@ -248,6 +248,15 @@ Deno.serve(async (req) => {
       }));
       return json({ documents: docs });
     }
+    if (action === "admin-document-activity") {
+      await requireAdmin(req);
+      const { data, error } = await admin.from("document_activity_log")
+        .select("id,document_id,document_title,actor_id,actor_label,action,before_data,after_data,details,created_at")
+        .order("created_at", { ascending: false }).limit(300);
+      if (error) return json({ error: "Impossible de charger le journal de traçabilité." }, 500);
+      return json({ activity: data ?? [] });
+    }
+
     if (action === "admin-document-history") {
       await requireAdmin(req);
       const documentId = String(body.documentId ?? "");

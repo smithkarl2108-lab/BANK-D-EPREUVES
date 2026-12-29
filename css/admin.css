@@ -169,3 +169,16 @@
 .admin-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .admin-activity-heading h3{margin:0}
 .admin-history-event pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+
+/* Accès évident à la gestion de toutes les épreuves */
+.admin-catalog-guide{display:grid;gap:5px;margin:0 0 16px;padding:15px 17px;border:1px solid #9dcde8;border-left:5px solid #258bcb;border-radius:11px;background:#eff8ff;color:#17466a}
+.admin-catalog-guide strong{font-size:13px}
+.admin-catalog-guide span{font-size:11px;line-height:1.6;color:#426783}
+.admin-catalog-panel .admin-catalog-row{padding:17px 0}
+.admin-catalog-panel .admin-catalog-title{font-size:13px}
+.admin-catalog-panel .admin-catalog-actions{gap:9px}
+.admin-catalog-panel .admin-catalog-action{padding:10px 13px;font-size:11px;min-height:38px}
+.admin-catalog-panel .admin-catalog-action.danger{background:#fff1ee;border:1px solid #e8b8ae;color:#a52f20}
+.admin-catalog-panel .admin-catalog-action:not(.danger){background:#eaf5fc;border-color:#b9d9ed;color:#145c88}
+.admin-catalog-panel .admin-catalog-action:hover{filter:brightness(.97);box-shadow:0 2px 7px #12334b18}
+@media(max-width:760px){.admin-catalog-panel .admin-catalog-actions{justify-content:flex-start}.admin-catalog-panel .admin-catalog-action{flex:1 1 145px}}

@@ -195,7 +195,7 @@ form.elements.exam_category_label.value=doc.exam_category_label||"";
 async function load(){
  root.textContent="Chargement des documents…";
  const [dataResult,classesResult,seriesResult,subjectsResult]=await Promise.all([
-  db.from("documents").select("id,title,description,document_type,exam_category,exam_category_label,exam_year,sequence_number,sequence_label,created_at,published_at,updated_at,school_class_id,series_id,target_series_ids,subject_id,uploader_id,reviewer_id,school_classes(name),series(name),subjects(name),document_files(id,storage_path,original_name,bucket_id,file_role)").order("created_at",{ascending:false}).limit(500),
+  db.from("documents").select("id,title,description,document_type,exam_category,exam_category_label,exam_year,sequence_number,sequence_label,created_at,published_at,updated_at,school_class_id,series_id,target_series_ids,subject_id,uploader_id,reviewer_id,school_classes!documents_school_class_id_fkey(name),series!documents_series_id_fkey(name),subjects!documents_subject_id_fkey(name),document_files(id,storage_path,original_name,bucket_id,file_role)").order("created_at",{ascending:false}).limit(500),
   db.from("school_classes").select("id,name").eq("is_active",true).order("level_order").order("name"),
   db.from("series").select("id,name").eq("is_active",true).order("name"),
   db.from("subjects").select("id,name").eq("is_active",true).order("name")

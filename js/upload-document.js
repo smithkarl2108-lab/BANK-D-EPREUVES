@@ -240,6 +240,9 @@ correctionInput.addEventListener("change",()=>{
   correctionInput.value="";label.textContent="Fichier refusé : PDF/JPG/PNG/WEBP, 20 Mo maximum.";tell("Le corrigé doit être un PDF, JPG, PNG ou WEBP de 20 Mo maximum.","error");return;
  }
  label.textContent=file?file.name+" · "+(file.size/1048576).toFixed(2)+" Mo":"Aucun corrigé ajouté.";
+ item.confirmed=false;
+ const state=card.querySelector(".upload-analysis-state");state.textContent="À vérifier";state.className="upload-analysis-state warning";
+ card.querySelector(".confirm-one").textContent="Confirmer cette fiche";updateProgress();
 });
 card.querySelector(".confirm-one").onclick=async()=>{
 const v=values(card);if(!v.title||!v.classId||!v.offering||!v.subjectId||!v.valid||(v.variantRequired&&!v.variantId)||v.extraClassIds.some(id=>{const x=cat.classes.find(c=>c.id===id);return !x||norm(x.name)!==norm(cat.classes.find(c=>c.id===v.classId)?.name)||x.subsystem_id!==cat.classes.find(c=>c.id===v.classId)?.subsystem_id;})){tell("Complète le titre, la classe, la série/option si nécessaire et une matière autorisée.","error");return;}

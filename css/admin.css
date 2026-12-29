@@ -182,3 +182,14 @@
 .admin-catalog-panel .admin-catalog-action:not(.danger){background:#eaf5fc;border-color:#b9d9ed;color:#145c88}
 .admin-catalog-panel .admin-catalog-action:hover{filter:brightness(.97);box-shadow:0 2px 7px #12334b18}
 @media(max-width:760px){.admin-catalog-panel .admin-catalog-actions{justify-content:flex-start}.admin-catalog-panel .admin-catalog-action{flex:1 1 145px}}
+
+
+/* Fichier corrigé facultativement rattaché au même dépôt. */
+.upload-correction-field{
+ display:grid;gap:8px;margin:14px 0;padding:16px 18px;
+ border:1px dashed #9bc9e8;border-radius:14px;background:#f2f9fe;
+}
+.upload-correction-field label{display:grid;gap:8px;font-weight:700;color:#173b59}
+.upload-correction-field input[type=file]{width:100%;padding:10px;border:1px solid #cbddea;border-radius:9px;background:#fff}
+.upload-correction-field small{color:#58748b;line-height:1.5}
+.upload-correction-field [data-f=correction-name]{font-size:13px;font-weight:600;color:#17618e;overflow-wrap:anywhere}

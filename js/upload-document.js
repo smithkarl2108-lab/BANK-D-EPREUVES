@@ -276,9 +276,8 @@ ev.preventDefault();const selected=items.map((item,i)=>({item,i,card:$("uploadAn
 if(!selected.length){tell("Aucune fiche confirmée à envoyer.","error");return;}
 $("uploadSubmit").disabled=true;$("analyzeBatchButton").disabled=true;const {data:{session:s}}=await db.auth.getSession();if(!s){tell("Session expirée. Reconnecte-toi.","error");return;}
 let sent=0;const errors=[];
-for(const x of selected){const item=x.item,v=values(x.card);try{
+for(const x of selected){const item=x.item,v=values(x.card);let correctionPath=null;try{
 if(!item.uploaded||!item.path||!item.hash||!v.title||!v.offering||!v.valid)throw Error("Fiche incomplète ou fichier non téléversé.");
-let correctionPath=null;
 if(v.correctionFile){
  const correction=v.correctionFile;
  const digest=await crypto.subtle.digest("SHA-256",await correction.arrayBuffer());

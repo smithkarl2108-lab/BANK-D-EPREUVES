@@ -34,12 +34,14 @@ const title=document.createElement("h3");title.textContent=doc.title||"Épreuve 
 const type=({sujet:"Sujet",corrige:"Corrigé",cours:"Cours",autre:"Autre"})[doc.document_type]||"Document";
 const classNames=[doc.class_offerings?.display_name||doc.school_classes?.name,...(doc.document_classes||[]).map(x=>x.school_classes?.name)].filter(Boolean);
 const uniqueClasses=[...new Set(classNames)];
-const meta=line([type,uniqueClasses.join(", "),doc.series?.name,doc.subjects?.name,doc.exam_year,doc.sequence_number?"Séquence "+doc.sequence_number:""].filter(Boolean).join(" · "));
+const category=({officiel:"Examen officiel",blanc:"Examen blanc",entrainement:"Entraînement / révision",autre:"Autre"})[doc.exam_category]||"Entraînement / révision";
+const meta=line([type,category,uniqueClasses.join(", "),(doc.series_names||[doc.series?.name]).filter(Boolean).join(", "),doc.subjects?.name,doc.exam_year,doc.sequence_number?"Séquence "+doc.sequence_number:"",doc.sequence_label].filter(Boolean).join(" · "));
 const uploader=doc.profiles?.display_name||doc.profiles?.username||"Utilisateur inconnu";
 const byline=line("Déposé par "+uploader+(doc.profiles?.username?" (@"+doc.profiles.username+")":"")+" · "+dateLabel(doc.created_at));
 const desc=line(doc.description||"Aucune description.");
-const fileline=document.createElement("p");
-if(doc.fileUrl){const a=document.createElement("a");a.href=doc.fileUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ouvrir le fichier : "+(doc.document_files?.[0]?.original_name||"consulter");fileline.append(a);}else fileline.textContent="Fichier manquant ou indisponible.";
+const fileline=document.createElement("div");fileline.className="pending-document-files";
+(doc.document_files||[]).forEach(file=>{const p=document.createElement("p");const label=file.file_role==="corrige"?"Corrigé":"Sujet";if(file.url){const a=document.createElement("a");a.href=file.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ouvrir le "+label.toLowerCase()+" : "+(file.original_name||"consulter");p.append(a);}else p.textContent=label+" : fichier indisponible";fileline.append(p);});
+if(!doc.document_files?.length)fileline.textContent="Aucun fichier associé à cette épreuve.";
 const actions=document.createElement("div");actions.className="pending-document-actions";const buttons=[];
 for(const [decision,label] of [["publish","Publier"],["reject","Refuser"]]){const b=document.createElement("button");b.type="button";b.className=decision==="publish"?"document-approve":"document-reject";b.textContent=label;b.onclick=()=>decide(doc,decision,buttons);buttons.push(b);actions.append(b);}
 card.append(title,meta,byline,desc,fileline,actions);list.append(card);

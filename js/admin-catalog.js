@@ -29,12 +29,12 @@ function render(){
   const pill=document.createElement("span");pill.className="admin-status "+(d.status||"draft");pill.textContent=statusLabel[d.status]||d.status;actions.append(pill);
   (d.files||[]).forEach(file=>{const a=document.createElement("a");a.className="admin-file-link";a.href=file.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=(fileRoleLabel[file.role]||"Fichier")+" ↗";actions.append(a);});
   const history=document.createElement("button");history.type="button";history.className="admin-catalog-action";history.textContent="Historique";history.onclick=()=>showHistory(d,history);
-  const edit=document.createElement("button");edit.type="button";edit.className="admin-catalog-action";edit.textContent="Modifier";edit.onclick=()=>openEditor(d);
+  const edit=document.createElement("button");edit.type="button";edit.className="admin-catalog-action";edit.textContent="✎ Modifier cette épreuve";edit.title="Modifier les informations ou remplacer les fichiers";edit.onclick=()=>openEditor(d);
   actions.append(history);
   if(d.status==="published"||d.status==="rejected"){
    const statusButton=document.createElement("button");statusButton.type="button";statusButton.className="admin-catalog-action";statusButton.textContent=d.status==="published"?"Retirer de la bibliothèque":"Remettre en attente";statusButton.onclick=()=>changeStatus(d,statusButton);actions.append(statusButton);
   }
-  const del=document.createElement("button");del.type="button";del.className="admin-catalog-action danger";del.textContent="Supprimer";del.onclick=()=>deleteDocument(d,del);
+  const del=document.createElement("button");del.type="button";del.className="admin-catalog-action danger";del.textContent="🗑 Supprimer cette épreuve";del.title="Supprimer définitivement cette épreuve et ses fichiers";del.onclick=()=>deleteDocument(d,del);
   actions.append(edit,del);item.append(info,actions);root.append(item);
  });
  count.textContent=visible.length+" document(s) affiché(s) sur "+rows.length;
@@ -45,7 +45,7 @@ async function api(action,extra={}){
  const out=await res.json().catch(()=>({}));if(!res.ok)throw Error(out.error||"Action impossible.");return out;
 }
 async function changeStatus(doc,button){
- const nextStatus=doc.status==="published"?"pending":"pending";
+ const nextStatus="pending";
  const message=doc.status==="published"
   ?"Retirer cette épreuve de la bibliothèque publique ? Elle restera enregistrée et pourra être republiée après vérification."
   :"Remettre cette épreuve dans la file de validation ?";

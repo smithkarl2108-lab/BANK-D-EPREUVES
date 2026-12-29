@@ -58,10 +58,10 @@ async function loadResources() {
   const { data, error } = await client
     .from("documents")
     .select(`
-      id,title,description,document_type,exam_year,sequence_number,published_at,
+      id,title,description,document_type,exam_year,sequence_number,published_at,updated_at,
       school_class_id,series_id,target_series_ids,subject_id,
       school_classes(name),series(name),subjects(name),
-      document_files(id,storage_path,original_name,mime_type)
+      document_files(id,storage_path,original_name,mime_type,file_role)
     `)
     .eq("status", "published")
     .order("published_at", { ascending: false, nullsFirst: false });
@@ -94,7 +94,7 @@ async function loadResources() {
   resources = rows.map((item) => {
     const files = (item.document_files || []).map((file) => {
       const url = signedByPath.get(file.storage_path);
-      return !url ? null : { name: file.original_name || "Consulter le document", url };
+      return !url ? null : { name: file.original_name || "Consulter le document", url, role: file.file_role || "sujet" };
     }); 
     return {
       ...item,
@@ -141,8 +141,10 @@ function renderResources() {
   elements.grid.innerHTML = filtered.map((item) => {
     const meta = [item.className, item.seriesName, item.subjectName].filter(Boolean).join(" · ");
     const sequence = item.sequence_number ? ` · Séquence ${item.sequence_number}` : "";
+    const wasUpdated = item.updated_at && item.published_at && new Date(item.updated_at).getTime() > new Date(item.published_at).getTime() + 3000;
+    const updateLabel = wasUpdated ? `<p class="resource-updated">Mis à jour le ${escapeHTML(new Date(item.updated_at).toLocaleDateString("fr-FR"))}</p>` : "";
     const files = item.files.length
-      ? item.files.map((file) => `<a class="button button-ghost resource-open" href="${escapeHTML(file.url)}" target="_blank" rel="noopener noreferrer">Consulter <span>↗</span></a>`).join("")
+      ? item.files.map((file) => `<a class="button button-ghost resource-open" href="${escapeHTML(file.url)}" target="_blank" rel="noopener noreferrer">${file.role === "corrige" ? "Consulter le corrigé" : "Consulter le sujet"} <span>↗</span></a>`).join("")
       : '<span class="resource-no-file">Fichier indisponible</span>';
     return `
       <article class="resource-card">
@@ -150,6 +152,7 @@ function renderResources() {
         <h3>${escapeHTML(item.title)}</h3>
         <p>${escapeHTML(item.typeLabel)} · ${escapeHTML(item.yearLabel)}${escapeHTML(sequence)}</p>
         ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ""}
+        ${updateLabel}
         <div class="resource-actions">${files}</div>
       </article>
     `;

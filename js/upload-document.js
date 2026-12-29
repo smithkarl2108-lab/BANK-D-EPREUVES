@@ -158,9 +158,14 @@ if(found.length===1)sub=found[0];else if(found.length>1)warnings.push("Plusieurs
 if(cls&&sub){const possible=cat.offerings.filter(o=>o.class_id===cls.id&&(!ser||o.series_id===ser.id)&&(!variant||o.variant_id===variant.id));if(!possible.some(o=>cat.links.some(l=>l.offering_id===o.id&&l.subject_id===sub.id))){sub=null;warnings.push("La matière détectée n'est pas autorisée pour la classe/série choisie.");}}
 if(!cls)warnings.push("Classe non identifiée avec certitude.");if(!sub)warnings.push("Matière non identifiée avec certitude.");
 if(cls&&cat.offerings.some(o=>o.class_id===cls.id&&o.variant_id)&&!variant)warnings.push("Vérifie l'option linguistique requise.");
-const year=source.match(/\b(19[89]\d|20[0-3]\d)\b/),seq=source.match(/\b(?:sequence|seq)\s*(?:n[o°]\s*)?([1-9])\b/);
+const year=source.match(/\b(19[89]\d|20[0-3]\d)\b/),seq=source.match(/\b(?:sequence|seq)\s*(?:n[o°]\s*)?([1-5])\b/);
+let examCategory="entrainement";
+if(/\b(bac|baccalaureat|probatoire|bepc|cap|examen)\b.*\b(officiel|session officielle)\b|\b(officiel|session officielle)\b.*\b(bac|baccalaureat|probatoire|bepc|cap|examen)\b/.test(source))examCategory="officiel";
+else if(/\b(examen blanc|bac blanc|probatoire blanc|bepc blanc|mock exam)\b/.test(source))examCategory="blanc";
+else if(/\b(entrainement|training|revision|epreuve zero|zero pratique|sujet type)\b/.test(source))examCategory="entrainement";
+else if(/\bautre\b/.test(source))examCategory="autre";
 let type="sujet";if(/\b(corrige|correction|marking scheme|answers|solution)\b/.test(source))type="corrige";else if(/\b(cours|lesson|lecon|chapter|chapitre)\b/.test(source))type="cours";
-return{title:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,160),document_type:type,class_name:cls?.name||"",series_name:ser?.name||"",language_option:variant?.name||"",subject_name:sub?.name||"",exam_year:year?Number(year[1]):"",sequence_number:seq?Number(seq[1]):"",confidence:Math.min(95,25+(cls?25:0)+(sub?25:0)+(ser?10:0)+(year?5:0)+(seq?5:0)),warnings,summary:text?text.replace(/\s+/g," ").slice(0,350):"Aucun texte exploitable n'a été extrait."};
+return{title:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,160),document_type:type,class_name:cls?.name||"",series_name:ser?.name||"",language_option:variant?.name||"",subject_name:sub?.name||"",exam_year:year?Number(year[1]):"",sequence_number:seq?Number(seq[1]):"",exam_category:examCategory,exam_category_label:"",confidence:Math.min(95,25+(cls?25:0)+(sub?25:0)+(ser?10:0)+(year?5:0)+(seq?5:0)),warnings,summary:text?text.replace(/\s+/g," ").slice(0,350):"Aucun texte exploitable n'a été extrait."};
 }
 function updateProgress(){
 const n=items.filter(x=>x.confirmed).length;$("uploadProgress").textContent=n+" / "+items.length+" fiche(s) confirmée(s)";

@@ -277,6 +277,7 @@ const keep=items.map((item,i)=>({item,card:$("uploadAnalysisResults").querySelec
 items.splice(0,items.length,...keep.map(x=>x.item));files.splice(0,files.length,...keep.map(x=>x.item.file));$("uploadAnalysisResults").replaceChildren();
 items.forEach((item,i)=>{item.confirmed=false;render(item,i);});drawFiles();
 }
+if(sent)window.dispatchEvent(new Event("bank:documents-updated"));
 tell(sent+" fichier(s) envoyé(s) pour validation."+(errors.length?" Échec(s) : "+errors.join(" | "):""),errors.length?"error":"success");
 $("analyzeBatchButton").disabled=!files.length;updateProgress();
 });

@@ -163,3 +163,9 @@
 .admin-history-event summary{cursor:pointer;color:#176b9c;font-weight:700;font-size:13px}
 .admin-history-event pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#f4f8fb;padding:12px;border-radius:9px;font-size:11px;color:#334155}
 .admin-panel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.admin-activity-panel>.admin-search{margin:0 0 16px}
+.admin-activity-list{display:grid;gap:10px}
+.admin-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-activity-heading h3{margin:0}
+.admin-history-event pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}

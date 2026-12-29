@@ -26,6 +26,8 @@ list.textContent="Chargement des épreuves en attente…";
 try{
 const {documents=[]}=await api("admin-pending-documents");
 stats.replaceChildren(stat(documents.length,"En attente de décision"));
+const pendingCountLabel=document.getElementById("pendingCountLabel");if(pendingCountLabel)pendingCountLabel.textContent=documents.length+" en attente";
+const pendingBadge=document.getElementById("pendingBadge");if(pendingBadge)pendingBadge.textContent=String(documents.length);
 if(!documents.length){list.textContent="Aucune épreuve en attente.";return;}
 list.replaceChildren();
 documents.forEach(doc=>{
@@ -35,7 +37,7 @@ const type=({sujet:"Sujet",corrige:"Corrigé",cours:"Cours",autre:"Autre"})[doc.
 const classNames=[doc.class_offerings?.display_name||doc.school_classes?.name,...(doc.document_classes||[]).map(x=>x.school_classes?.name)].filter(Boolean);
 const uniqueClasses=[...new Set(classNames)];
 const category=({officiel:"Examen officiel",blanc:"Examen blanc",entrainement:"Entraînement / révision",autre:"Autre"})[doc.exam_category]||"Entraînement / révision";
-const meta=line([type,category,uniqueClasses.join(", "),(doc.series_names||[doc.series?.name]).filter(Boolean).join(", "),doc.subjects?.name,doc.exam_year,doc.sequence_number?"Séquence "+doc.sequence_number:"",doc.sequence_label].filter(Boolean).join(" · "));
+const meta=line([type,category,doc.exam_category==="autre"?doc.exam_category_label:"",uniqueClasses.join(", "),(doc.series_names||[doc.series?.name]).filter(Boolean).join(", "),doc.subjects?.name,doc.exam_year,doc.sequence_number?"Séquence "+doc.sequence_number:"",doc.sequence_label].filter(Boolean).join(" · "));
 const uploader=doc.profiles?.display_name||doc.profiles?.username||"Utilisateur inconnu";
 const byline=line("Déposé par "+uploader+(doc.profiles?.username?" (@"+doc.profiles.username+")":"")+" · "+dateLabel(doc.created_at));
 const desc=line(doc.description||"Aucune description.");

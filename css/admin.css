@@ -153,3 +153,13 @@
 .admin-edit-actions .admin-edit-save{background:var(--adm-navy);border-color:var(--adm-navy);color:#fff}
 .admin-edit-actions button:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){.admin-edit-form{padding:17px}.admin-edit-grid{grid-template-columns:1fr}}
+
+/* Historique de traçabilité des épreuves */
+.admin-history-dialog{width:min(760px,calc(100% - 24px));max-height:min(88vh,900px);overflow:auto}
+.admin-history-event{border:1px solid var(--admin-border,#dbe7ef);border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.admin-history-event h3{margin:0 0 5px;font-size:15px}
+.admin-history-event p{margin:0 0 10px;color:#64748b;font-size:13px}
+.admin-history-event details{border-top:1px solid #e7edf2;padding-top:9px}
+.admin-history-event summary{cursor:pointer;color:#176b9c;font-weight:700;font-size:13px}
+.admin-history-event pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#f4f8fb;padding:12px;border-radius:9px;font-size:11px;color:#334155}
+.admin-panel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

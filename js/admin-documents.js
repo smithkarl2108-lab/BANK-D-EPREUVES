@@ -48,5 +48,8 @@ card.append(title,meta,byline,desc,fileline,actions);list.append(card);
 });
 }catch(e){list.textContent="Erreur de chargement : "+e.message;}
 }
+document.getElementById("pendingRefresh")?.addEventListener("click",load);
+document.addEventListener("click",event=>{if(event.target.closest('[data-view="docs"]'))setTimeout(load,80);});
+window.addEventListener("bank:documents-updated",load);
 await load();
 })();

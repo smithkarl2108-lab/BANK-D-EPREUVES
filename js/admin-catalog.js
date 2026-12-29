@@ -217,5 +217,5 @@ search.addEventListener("input",render);status.addEventListener("change",render)
 activitySearch?.addEventListener("input",renderActivity);
 document.getElementById("catalogRefresh")?.addEventListener("click",async()=>{await load();await loadActivity();});
 document.getElementById("activityRefresh")?.addEventListener("click",loadActivity);
-await load();await loadActivity();await loadActivity();
+await load();await loadActivity();
 })();

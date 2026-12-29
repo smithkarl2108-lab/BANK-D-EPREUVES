@@ -68,7 +68,7 @@ async function showHistory(doc,button){
   const close=document.createElement("button");close.type="button";close.className="admin-edit-close";close.textContent="×";close.setAttribute("aria-label","Fermer");close.onclick=()=>dialog.close();
   heading.append(intro,close);form.append(heading);
   if(!history.length){const empty=document.createElement("p");empty.textContent="Aucune action antérieure enregistrée pour cette épreuve.";form.append(empty);}
-  const labels={created:"Création du dépôt",updated:"Modification de l'épreuve",published:"Publication",unpublished:"Retrait de la bibliothèque",rejected:"Refus du dépôt",deleted:"Suppression"};
+  const labels={baseline:"État initial du journal",created:"Création du dépôt",updated:"Modification de l'épreuve",published:"Publication",unpublished:"Retrait de la bibliothèque",rejected:"Refus du dépôt",deleted:"Suppression"};
   const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?"Date inconnue":d.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});};
   history.forEach(event=>{
    const card=document.createElement("article");card.className="admin-history-event";

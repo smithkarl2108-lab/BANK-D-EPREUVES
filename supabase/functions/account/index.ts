@@ -244,6 +244,146 @@ Deno.serve(async (req) => {
       return json({success:true,message:decision==="publish"?"Document publié.":"Document refusé."});
     }
 
+
+    if (action === "admin-update-document") {
+      const actor = await requireAdmin(req);
+      const documentId = String(body.documentId ?? "");
+      const updates = body.updates && typeof body.updates === "object" ? body.updates : {};
+      const newFiles = Array.isArray(body.newFiles) ? body.newFiles : [];
+      if (!/^[0-9a-f-]{36}$/i.test(documentId)) return json({ error: "Identifiant d'épreuve invalide." }, 400);
+      if (newFiles.length > 2) return json({ error: "Deux fichiers maximum par modification." }, 400);
+      const roles = newFiles.map((f: any) => String(f.role ?? ""));
+      if (roles.some((r: string) => !["sujet", "corrige"].includes(r)) || new Set(roles).size !== roles.length) {
+        return json({ error: "Chaque fichier doit avoir un rôle unique : sujet ou corrigé." }, 400);
+      }
+      const { data: current, error: currentError } = await admin.from("documents")
+        .select("id,status").eq("id", documentId).maybeSingle();
+      if (currentError || !current) return json({ error: "Épreuve introuvable." }, 404);
+
+      const title = String(updates.title ?? "").trim();
+      const description = String(updates.description ?? "").trim();
+      const documentType = String(updates.document_type ?? "");
+      const classId = updates.school_class_id ? String(updates.school_class_id) : null;
+      const subjectId = updates.subject_id ? String(updates.subject_id) : null;
+      const seriesIds = Array.isArray(updates.target_series_ids)
+        ? [...new Set(updates.target_series_ids.map((x: unknown) => String(x)))] : [];
+      const examYear = updates.exam_year === "" || updates.exam_year == null ? null : Number(updates.exam_year);
+      const sequence = updates.sequence_number === "" || updates.sequence_number == null ? null : Number(updates.sequence_number);
+      if (!title || title.length > 160 || description.length > 3000) return json({ error: "Le titre ou la description est invalide." }, 400);
+      if (!["sujet", "corrige", "cours", "autre"].includes(documentType)) return json({ error: "Type de document invalide." }, 400);
+      if (examYear !== null && (!Number.isInteger(examYear) || examYear < 1950 || examYear > 2150)) return json({ error: "Année invalide." }, 400);
+      if (sequence !== null && (!Number.isInteger(sequence) || sequence < 1 || sequence > 5)) return json({ error: "La séquence doit être comprise entre 1 et 5." }, 400);
+      if (seriesIds.length > 8 || seriesIds.some((id: string) => !/^[0-9a-f-]{36}$/i.test(id))) return json({ error: "Sélection de séries invalide." }, 400);
+
+      if (classId) {
+        const { data: schoolClass } = await admin.from("school_classes").select("id").eq("id", classId).maybeSingle();
+        if (!schoolClass) return json({ error: "Classe introuvable." }, 400);
+      }
+      if (subjectId) {
+        const { data: subject } = await admin.from("subjects").select("id").eq("id", subjectId).maybeSingle();
+        if (!subject) return json({ error: "Matière introuvable." }, 400);
+      }
+      if (seriesIds.length) {
+        if (!classId) return json({ error: "Choisis une classe avant les séries." }, 400);
+        const { data: offerings, error: offeringError } = await admin.from("class_offerings")
+          .select("series_id").eq("class_id", classId).eq("is_active", true).in("series_id", seriesIds);
+        if (offeringError || new Set((offerings ?? []).map((o: any) => o.series_id)).size !== seriesIds.length) {
+          return json({ error: "Une ou plusieurs séries ne correspondent pas à la classe choisie." }, 400);
+        }
+      }
+
+      const update = {
+        title, description: description || null, document_type: documentType,
+        school_class_id: classId, subject_id: subjectId,
+        series_id: seriesIds[0] ?? null, target_series_ids: seriesIds,
+        class_offering_id: null, exam_year: examYear, sequence_number: sequence,
+        updated_at: new Date().toISOString(),
+      };
+      const { error: updateError } = await admin.from("documents").update(update).eq("id", documentId);
+      if (updateError) {
+        console.error("admin-update-document metadata update failed", updateError);
+        return json({ error: "Impossible d'enregistrer les informations de l'épreuve." }, 500);
+      }
+      if (classId) {
+        const { error: classLinkError } = await admin.from("document_classes")
+          .upsert({ document_id: documentId, class_id: classId }, { onConflict: "document_id,class_id", ignoreDuplicates: true });
+        if (classLinkError) console.error("admin-update-document class link failed", classLinkError);
+      }
+
+      for (const file of newFiles) {
+        const role = String(file.role);
+        const path = String(file.storage_path ?? "");
+        const bucket = String(file.bucket_id ?? "documents");
+        const originalName = String(file.original_name ?? "").slice(0, 255);
+        const mime = String(file.mime_type ?? "");
+        const size = Number(file.file_size);
+        const hash = file.sha256 ? String(file.sha256) : null;
+        if (bucket !== "documents" || !path.startsWith(actor.id + "/") || !originalName ||
+            !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(mime) ||
+            !Number.isInteger(size) || size < 1 || size > 20 * 1024 * 1024) {
+          return json({ error: "Un fichier ajouté est invalide ou n'a pas été téléversé par cet administrateur." }, 400);
+        }
+        const { data: existingFiles, error: filesError } = await admin.from("document_files")
+          .select("id,uploader_id,bucket_id,storage_path,original_name,mime_type,file_size,sha256,file_role")
+          .eq("document_id", documentId).eq("file_role", role);
+        if (filesError) return json({ error: "Impossible de lire les fichiers actuels." }, 500);
+        if (existingFiles?.length) {
+          const historyRows = existingFiles.map((old: any) => ({
+            document_id: documentId, original_file_id: old.id, uploader_id: old.uploader_id,
+            bucket_id: old.bucket_id, storage_path: old.storage_path, original_name: old.original_name,
+            mime_type: old.mime_type, file_size: old.file_size, sha256: old.sha256,
+            file_role: old.file_role, replaced_by: actor.id,
+          }));
+          const { error: historyError } = await admin.from("document_file_history").insert(historyRows);
+          if (historyError) return json({ error: "Impossible de conserver l'ancienne version du fichier." }, 500);
+        }
+        const { error: insertError } = await admin.from("document_files").insert({
+          document_id: documentId, uploader_id: actor.id, bucket_id: bucket,
+          storage_path: path, original_name: originalName, mime_type: mime,
+          file_size: size, sha256: hash, file_role: role,
+        });
+        if (insertError) {
+          console.error("admin-update-document file insert failed", insertError);
+          return json({ error: "Le nouveau fichier n'a pas pu être associé à l'épreuve." }, 500);
+        }
+        if (existingFiles?.length) {
+          const { error: deleteOldError } = await admin.from("document_files").delete()
+            .in("id", existingFiles.map((old: any) => old.id));
+          if (deleteOldError) return json({ error: "Le nouveau fichier est enregistré, mais l'ancien lien n'a pas pu être remplacé." }, 500);
+        }
+      }
+      return json({ success: true, message: "Épreuve mise à jour. Les anciennes pièces jointes sont conservées dans l'historique." });
+    }
+
+    if (action === "admin-delete-document") {
+      await requireAdmin(req);
+      const documentId = String(body.documentId ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(documentId)) return json({ error: "Identifiant d'épreuve invalide." }, 400);
+      const { data: currentFiles, error: filesError } = await admin.from("document_files")
+        .select("bucket_id,storage_path").eq("document_id", documentId);
+      const { data: historyFiles, error: historyError } = await admin.from("document_file_history")
+        .select("bucket_id,storage_path").eq("document_id", documentId);
+      if (filesError || historyError) return json({ error: "Impossible de préparer la suppression des fichiers." }, 500);
+      const grouped = new Map<string, string[]>();
+      for (const file of [...(currentFiles ?? []), ...(historyFiles ?? [])]) {
+        const list = grouped.get(file.bucket_id) ?? [];
+        if (!list.includes(file.storage_path)) list.push(file.storage_path);
+        grouped.set(file.bucket_id, list);
+      }
+      for (const [bucket, paths] of grouped) {
+        const { error } = await admin.storage.from(bucket).remove(paths);
+        if (error) {
+          console.error("admin-delete-document storage cleanup failed", error);
+          return json({ error: "Les fichiers n'ont pas pu être supprimés. L'épreuve a été conservée." }, 500);
+        }
+      }
+      const { data: deleted, error: deleteError } = await admin.from("documents")
+        .delete().eq("id", documentId).select("id").maybeSingle();
+      if (deleteError) return json({ error: "Les fichiers ont été supprimés, mais la fiche n'a pas pu être supprimée." }, 500);
+      if (!deleted) return json({ error: "Épreuve introuvable." }, 404);
+      return json({ success: true, message: "Épreuve et fichiers associés supprimés." });
+    }
+
     if (action === "authorized-users-list") {
       await requirePermission(req, "manage_users");
       const { data, error } = await admin.from("profiles").select("id,display_name,username,role,is_active").neq("role","admin").order("display_name").limit(400);

@@ -40,6 +40,34 @@ async function requirePermission(req: Request, permission: string) {
   return user;
 }
 
+async function recordDocumentActivity(
+  actorId: string,
+  documentId: string,
+  title: string,
+  action: string,
+  beforeData: unknown = null,
+  afterData: unknown = null,
+  details: Record<string, unknown> = {},
+) {
+  const { data: profile } = await admin.from("profiles")
+    .select("display_name,username").eq("id", actorId).maybeSingle();
+  const actorLabel = profile?.display_name || profile?.username || "Administrateur";
+  const { error } = await admin.from("document_activity_log").insert({
+    document_id: documentId,
+    document_title: title || "Épreuve sans titre",
+    actor_id: actorId,
+    actor_label: actorLabel,
+    action,
+    before_data: beforeData,
+    after_data: afterData,
+    details,
+  });
+  if (error) {
+    console.error("document activity audit insert failed", error);
+    throw new Error("L'action a été effectuée, mais son historique n'a pas pu être enregistré.");
+  }
+}
+
 async function requireAdmin(req: Request) {
   const { user, profile } = await getAuthenticatedUser(req);
   if (profile.role !== "admin") throw new Error("Accès réservé à l'administration.");
@@ -220,6 +248,42 @@ Deno.serve(async (req) => {
       }));
       return json({ documents: docs });
     }
+    if (action === "admin-document-history") {
+      await requireAdmin(req);
+      const documentId = String(body.documentId ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(documentId)) return json({ error: "Identifiant d'épreuve invalide." }, 400);
+      const { data, error } = await admin.from("document_activity_log")
+        .select("id,document_id,document_title,actor_id,actor_label,action,before_data,after_data,details,created_at")
+        .eq("document_id", documentId).order("created_at", { ascending: false }).limit(100);
+      if (error) return json({ error: "Impossible de charger l'historique de cette épreuve." }, 500);
+      return json({ history: data ?? [] });
+    }
+
+    if (action === "admin-set-document-status") {
+      const actor = await requireAdmin(req);
+      const documentId = String(body.documentId ?? "");
+      const nextStatus = String(body.status ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(documentId) || !["pending", "published"].includes(nextStatus)) {
+        return json({ error: "Épreuve ou statut invalide." }, 400);
+      }
+      const { data: before, error: readError } = await admin.from("documents").select("*").eq("id", documentId).maybeSingle();
+      if (readError || !before) return json({ error: "Épreuve introuvable." }, 404);
+      if (before.status === nextStatus) return json({ success: true, message: "Le statut est déjà à jour." });
+      const now = new Date().toISOString();
+      const statusUpdate = {
+        status: nextStatus,
+        reviewer_id: actor.id,
+        review_note: null,
+        published_at: nextStatus === "published" ? (before.published_at || now) : null,
+        updated_at: now,
+      };
+      const { data: after, error: statusError } = await admin.from("documents").update(statusUpdate)
+        .eq("id", documentId).select("*").maybeSingle();
+      if (statusError || !after) return json({ error: "Impossible de modifier le statut de publication." }, 500);
+      await recordDocumentActivity(actor.id, documentId, before.title, nextStatus === "published" ? "published" : "unpublished", before, after);
+      return json({ success: true, message: nextStatus === "published" ? "Épreuve publiée." : "Épreuve retirée de la bibliothèque et remise en attente." });
+    }
+
     if (action === "admin-review-document") {
       const reviewer=await requirePermission(req,"review_documents");
       const id=String(body.documentId||"");
@@ -227,10 +291,13 @@ Deno.serve(async (req) => {
       const reviewNote=String(body.reviewNote||"").trim();
       if(!/^[0-9a-f-]{36}$/i.test(id)||!["publish","reject"].includes(decision))return json({error:"Document ou décision invalide."},400);
       if(decision==="reject"&&(reviewNote.length<3||reviewNote.length>1000))return json({error:"Indique un motif de refus (3 à 1 000 caractères)."},400);
-      const update={status:decision==="publish"?"published":"rejected",reviewer_id:reviewer.id,review_note:decision==="publish"?null:reviewNote,published_at:decision==="publish"?new Date().toISOString():null};
-      const {data:updated,error}=await admin.from("documents").update(update).eq("id",id).eq("status","pending").select("id").maybeSingle();
+      const {data:before,error:beforeError}=await admin.from("documents").select("*").eq("id",id).maybeSingle();
+      if(beforeError||!before)return json({error:"Épreuve introuvable."},404);
+      const update={status:decision==="publish"?"published":"rejected",reviewer_id:reviewer.id,review_note:decision==="publish"?null:reviewNote,published_at:decision==="publish"?new Date().toISOString():null,updated_at:new Date().toISOString()};
+      const {data:updated,error}=await admin.from("documents").update(update).eq("id",id).eq("status","pending").select("*").maybeSingle();
       if(error)return json({error:"Impossible d'enregistrer la décision."},500);
       if(!updated)return json({error:"Cette épreuve n'est plus en attente. Actualise la liste."},409);
+      await recordDocumentActivity(reviewer.id,id,before.title,decision==="publish"?"published":"rejected",before,updated,{reviewNote:decision==="reject"?reviewNote:null});
       return json({success:true,message:decision==="publish"?"Document publié.":"Document refusé."});
     }
 
@@ -247,7 +314,7 @@ Deno.serve(async (req) => {
         return json({ error: "Chaque fichier doit avoir un rôle unique : sujet ou corrigé." }, 400);
       }
       const { data: current, error: currentError } = await admin.from("documents")
-        .select("id,status").eq("id", documentId).maybeSingle();
+        .select("*").eq("id", documentId).maybeSingle();
       if (currentError || !current) return json({ error: "Épreuve introuvable." }, 404);
 
       const title = String(updates.title ?? "").trim();
@@ -349,13 +416,22 @@ Deno.serve(async (req) => {
           if (deleteOldError) return json({ error: "Le nouveau fichier est enregistré, mais l'ancien lien n'a pas pu être remplacé." }, 500);
         }
       }
+      const { data: updatedDocument, error: updatedReadError } = await admin.from("documents")
+        .select("*").eq("id", documentId).maybeSingle();
+      if (updatedReadError || !updatedDocument) return json({ error: "Épreuve modifiée, mais impossible de relire sa fiche pour l'historique." }, 500);
+      await recordDocumentActivity(actor.id, documentId, title, "updated", current, updatedDocument, {
+        changedFields: Object.keys(update).filter((key) => (current as any)[key] !== (update as any)[key]),
+        replacedFiles: roles,
+      });
       return json({ success: true, message: "Épreuve mise à jour. Les anciennes pièces jointes sont conservées dans l'historique." });
     }
 
     if (action === "admin-delete-document") {
-      await requireAdmin(req);
+      const actor = await requireAdmin(req);
       const documentId = String(body.documentId ?? "");
       if (!/^[0-9a-f-]{36}$/i.test(documentId)) return json({ error: "Identifiant d'épreuve invalide." }, 400);
+      const { data: documentBefore, error: documentReadError } = await admin.from("documents").select("*").eq("id", documentId).maybeSingle();
+      if (documentReadError || !documentBefore) return json({ error: "Épreuve introuvable." }, 404);
       const { data: currentFiles, error: filesError } = await admin.from("document_files")
         .select("bucket_id,storage_path").eq("document_id", documentId);
       const { data: historyFiles, error: historyError } = await admin.from("document_file_history")
@@ -378,7 +454,11 @@ Deno.serve(async (req) => {
         .delete().eq("id", documentId).select("id").maybeSingle();
       if (deleteError) return json({ error: "Les fichiers ont été supprimés, mais la fiche n'a pas pu être supprimée." }, 500);
       if (!deleted) return json({ error: "Épreuve introuvable." }, 404);
-      return json({ success: true, message: "Épreuve et fichiers associés supprimés." });
+      await recordDocumentActivity(actor.id, documentId, documentBefore.title, "deleted", documentBefore, null, {
+        removedFiles: (currentFiles ?? []).length,
+        archivedFiles: (historyFiles ?? []).length,
+      });
+      return json({ success: true, message: "Épreuve et fichiers associés supprimés. L'action reste inscrite dans le journal d'audit." });
     }
 
     if (action === "authorized-users-list") {

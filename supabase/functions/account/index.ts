@@ -138,59 +138,48 @@ Deno.serve(async (req) => {
 
     if (action === "admin-pending-documents") {
       await requirePermission(req, "review_documents");
-
-      // Charger les tables séparément évite les erreurs de résolution des relations
-      // imbriquées PostgREST et permet de garder une réponse stable pour l'interface.
       const { data: documents, error: documentsError } = await admin
         .from("documents")
-        .select("id,title,description,document_type,exam_year,sequence_number,created_at,uploader_id,school_class_id,series_id,subject_id,class_offering_id")
+        .select("id,title,description,document_type,exam_category,exam_category_label,exam_year,sequence_number,sequence_label,created_at,uploader_id,school_class_id,series_id,target_series_ids,subject_id,class_offering_id")
         .eq("status", "pending")
         .order("created_at", { ascending: true });
-
       if (documentsError) {
         console.error("admin-pending-documents: documents query failed", documentsError);
-        return json({ error: "Impossible de charger les épreuves en attente." }, 500);
+        return json({ error: "Impossible de charger les épreuves en attente : " + documentsError.message }, 500);
       }
-
       const rows = documents ?? [];
       if (!rows.length) return json({ documents: [] });
-
       const ids = (key: string) => [...new Set(rows.map((row: any) => row[key]).filter(Boolean))];
       const documentIds = ids("id");
       const userIds = ids("uploader_id");
-      const classIds = [...new Set([...ids("school_class_id")])];
-
+      const classIds = ids("school_class_id");
+      const seriesIds = [...new Set(rows.flatMap((row: any) => row.target_series_ids ?? (row.series_id ? [row.series_id] : [])))];
+      const subjectIds = ids("subject_id");
+      const offeringIds = ids("class_offering_id");
       const [profilesResult, classesResult, seriesResult, subjectsResult, offeringsResult, filesResult, linksResult] = await Promise.all([
         userIds.length ? admin.from("profiles").select("id,display_name,username").in("id", userIds) : Promise.resolve({ data: [], error: null }),
         classIds.length ? admin.from("school_classes").select("id,name").in("id", classIds) : Promise.resolve({ data: [], error: null }),
-        ids("series_id").length ? admin.from("series").select("id,name").in("id", ids("series_id")) : Promise.resolve({ data: [], error: null }),
-        ids("subject_id").length ? admin.from("subjects").select("id,name").in("id", ids("subject_id")) : Promise.resolve({ data: [], error: null }),
-        ids("class_offering_id").length ? admin.from("class_offerings").select("id,display_name").in("id", ids("class_offering_id")) : Promise.resolve({ data: [], error: null }),
-        admin.from("document_files").select("document_id,original_name,storage_path,bucket_id,mime_type").in("document_id", documentIds),
+        seriesIds.length ? admin.from("series").select("id,name").in("id", seriesIds) : Promise.resolve({ data: [], error: null }),
+        subjectIds.length ? admin.from("subjects").select("id,name").in("id", subjectIds) : Promise.resolve({ data: [], error: null }),
+        offeringIds.length ? admin.from("class_offerings").select("id,display_name").in("id", offeringIds) : Promise.resolve({ data: [], error: null }),
+        admin.from("document_files").select("document_id,original_name,storage_path,bucket_id,mime_type,file_role").in("document_id", documentIds),
         admin.from("document_classes").select("document_id,class_id").in("document_id", documentIds),
       ]);
-
-      const related = [profilesResult, classesResult, seriesResult, subjectsResult, offeringsResult, filesResult, linksResult];
-      const failed = related.find((result: any) => result.error);
-      if (failed) {
-        console.error("admin-pending-documents: related data query failed", failed.error);
-        return json({ error: "Impossible de charger les détails des épreuves en attente." }, 500);
+      for (const [name, result] of [["profiles", profilesResult], ["classes", classesResult], ["series", seriesResult], ["subjects", subjectsResult], ["offerings", offeringsResult], ["files", filesResult], ["document_classes", linksResult]] as any[]) {
+        if (result.error) console.error("admin-pending-documents: optional " + name + " lookup failed", result.error);
       }
-
       const byId = (items: any[] | null) => new Map((items ?? []).map((item: any) => [item.id, item]));
       const profiles = byId(profilesResult.data);
       const classes = byId(classesResult.data);
       const series = byId(seriesResult.data);
       const subjects = byId(subjectsResult.data);
       const offerings = byId(offeringsResult.data);
-      const extraClassIds = [...new Set((linksResult.data ?? []).map((link: any) => link.class_id).filter(Boolean))];
+      const links = linksResult.data ?? [];
+      const extraClassIds = [...new Set(links.map((link: any) => link.class_id).filter(Boolean))];
       const extraClassesResult = extraClassIds.length
         ? await admin.from("school_classes").select("id,name").in("id", extraClassIds)
         : { data: [], error: null };
-      if (extraClassesResult.error) {
-        console.error("admin-pending-documents: extra classes query failed", extraClassesResult.error);
-        return json({ error: "Impossible de charger les classes des épreuves." }, 500);
-      }
+      if (extraClassesResult.error) console.error("admin-pending-documents: extra classes lookup failed", extraClassesResult.error);
       const extraClasses = byId(extraClassesResult.data);
       const filesByDocument = new Map<string, any[]>();
       for (const file of filesResult.data ?? []) {
@@ -199,35 +188,36 @@ Deno.serve(async (req) => {
         filesByDocument.set(file.document_id, current);
       }
       const classesByDocument = new Map<string, any[]>();
-      for (const link of linksResult.data ?? []) {
+      for (const link of links) {
         const current = classesByDocument.get(link.document_id) ?? [];
         const schoolClass = extraClasses.get(link.class_id);
         if (schoolClass) current.push({ school_classes: { name: schoolClass.name } });
         classesByDocument.set(link.document_id, current);
       }
-
       const docs = await Promise.all(rows.map(async (doc: any) => {
         const documentFiles = filesByDocument.get(doc.id) ?? [];
-        const file = documentFiles[0];
-        let fileUrl = null;
-        if (file) {
+        const fileUrls = await Promise.all(documentFiles.map(async (file: any) => {
           const signed = await admin.storage.from(file.bucket_id).createSignedUrl(file.storage_path, 3600);
-          if (!signed.error) fileUrl = signed.data?.signedUrl ?? null;
-          else console.error("admin-pending-documents: signed URL failed", signed.error);
-        }
+          if (signed.error) {
+            console.error("admin-pending-documents: signed URL failed", file.storage_path, signed.error);
+            return { ...file, url: null };
+          }
+          return { ...file, url: signed.data?.signedUrl ?? null };
+        }));
+        const primaryFile = fileUrls.find((file: any) => file.file_role === "sujet") ?? fileUrls[0] ?? null;
         return {
           ...doc,
           profiles: profiles.get(doc.uploader_id) ?? null,
           school_classes: classes.get(doc.school_class_id) ?? null,
           series: series.get(doc.series_id) ?? null,
+          series_names: (doc.target_series_ids ?? (doc.series_id ? [doc.series_id] : [])).map((id: string) => series.get(id)?.name).filter(Boolean),
           subjects: subjects.get(doc.subject_id) ?? null,
           class_offerings: offerings.get(doc.class_offering_id) ?? null,
           document_classes: classesByDocument.get(doc.id) ?? [],
-          document_files: documentFiles,
-          fileUrl,
+          document_files: fileUrls,
+          fileUrl: primaryFile?.url ?? null,
         };
       }));
-
       return json({ documents: docs });
     }
     if (action === "admin-review-document") {
@@ -269,8 +259,13 @@ Deno.serve(async (req) => {
         ? [...new Set(updates.target_series_ids.map((x: unknown) => String(x)))] : [];
       const examYear = updates.exam_year === "" || updates.exam_year == null ? null : Number(updates.exam_year);
       const sequence = updates.sequence_number === "" || updates.sequence_number == null ? null : Number(updates.sequence_number);
+      const sequenceLabel = String(updates.sequence_label ?? "").trim();
+      const examCategory = String(updates.exam_category ?? "entrainement");
+      const examCategoryLabel = String(updates.exam_category_label ?? "").trim();
       if (!title || title.length > 160 || description.length > 3000) return json({ error: "Le titre ou la description est invalide." }, 400);
       if (!["sujet", "corrige", "cours", "autre"].includes(documentType)) return json({ error: "Type de document invalide." }, 400);
+      if (!["officiel", "blanc", "entrainement", "autre"].includes(examCategory)) return json({ error: "Nature de l’épreuve invalide." }, 400);
+      if (sequenceLabel.length > 100 || examCategoryLabel.length > 120) return json({ error: "Une précision est trop longue." }, 400);
       if (examYear !== null && (!Number.isInteger(examYear) || examYear < 1950 || examYear > 2150)) return json({ error: "Année invalide." }, 400);
       if (sequence !== null && (!Number.isInteger(sequence) || sequence < 1 || sequence > 5)) return json({ error: "La séquence doit être comprise entre 1 et 5." }, 400);
       if (seriesIds.length > 8 || seriesIds.some((id: string) => !/^[0-9a-f-]{36}$/i.test(id))) return json({ error: "Sélection de séries invalide." }, 400);
@@ -297,6 +292,8 @@ Deno.serve(async (req) => {
         school_class_id: classId, subject_id: subjectId,
         series_id: seriesIds[0] ?? null, target_series_ids: seriesIds,
         class_offering_id: null, exam_year: examYear, sequence_number: sequence,
+        sequence_label: sequenceLabel || null, exam_category: examCategory,
+        exam_category_label: examCategory === "autre" ? (examCategoryLabel || null) : null,
         updated_at: new Date().toISOString(),
       };
       const { error: updateError } = await admin.from("documents").update(update).eq("id", documentId);

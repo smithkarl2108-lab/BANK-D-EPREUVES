@@ -5,6 +5,8 @@ const root=document.getElementById("catalogRows");if(!root)return;
 const cfg=window.BANK_SUPABASE_CONFIG,lib=window.supabase;if(!cfg||!lib?.createClient)return;
 const db=lib.createClient(cfg.url,cfg.publishableKey);
 const search=document.getElementById("catalogSearch"),status=document.getElementById("catalogStatus"),count=document.getElementById("catalogCount");
+const activityRoot=document.getElementById("documentActivityRows"),activitySearch=document.getElementById("activitySearch");
+let activityRows=[];
 let rows=[],classes=[],series=[],subjects=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const typeLabel={sujet:"Sujet",corrige:"Corrigé",cours:"Cours",autre:"Autre"};
@@ -47,7 +49,7 @@ async function changeStatus(doc,button){
   :"Remettre cette épreuve dans la file de validation ?";
  if(!confirm(message))return;
  button.disabled=true;
- try{await api("admin-set-document-status",{documentId:doc.id,status:nextStatus});await load();}
+ try{await api("admin-set-document-status",{documentId:doc.id,status:nextStatus});await load();await loadActivity();}
  catch(e){button.disabled=false;alert(e.message);}
 }
 async function showHistory(doc,button){
@@ -79,10 +81,39 @@ async function showHistory(doc,button){
  }catch(e){alert(e.message);}
  finally{button.disabled=false;}
 }
+function renderActivity(){
+ if(!activityRoot)return;
+ const q=(activitySearch?.value||"").trim().toLocaleLowerCase("fr");
+ const labels={baseline:"État initial du journal",created:"Création du dépôt",updated:"Modification de l'épreuve",published:"Publication",unpublished:"Retrait de la bibliothèque",rejected:"Refus du dépôt",deleted:"Suppression"};
+ const visible=activityRows.filter(e=>[e.document_title,e.actor_label,labels[e.action]||e.action,JSON.stringify(e.details||{})].join(" ").toLocaleLowerCase("fr").includes(q));
+ activityRoot.replaceChildren();
+ if(!visible.length){const p=document.createElement("p");p.textContent=activityRows.length?"Aucune action ne correspond à cette recherche.":"Aucune activité enregistrée.";activityRoot.append(p);return;}
+ visible.forEach(event=>{
+  const card=document.createElement("article");card.className="admin-history-event";
+  const heading=document.createElement("div");heading.className="admin-activity-heading";
+  const title=document.createElement("h3");title.textContent=event.document_title||"Épreuve supprimée";
+  const action=document.createElement("span");action.className="admin-status "+(event.action==="published"?"published":event.action==="deleted"?"rejected":"pending");action.textContent=labels[event.action]||event.action;
+  heading.append(title,action);
+  const who=document.createElement("p");const dt=new Date(event.created_at);who.textContent=(event.actor_label||"Compte inconnu")+" · "+(Number.isNaN(dt.getTime())?"Date inconnue":dt.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}));
+  card.append(heading,who);
+  const changed=event.details?.changedFields||[];
+  if(changed.length){const fields=document.createElement("p");fields.textContent="Champs modifiés : "+changed.join(", ");card.append(fields);}
+  if(event.details?.replacedFiles?.length){const files=document.createElement("p");files.textContent="Fichiers remplacés : "+event.details.replacedFiles.join(", ");card.append(files);}
+  if(event.details?.note){const note=document.createElement("p");note.textContent=event.details.note;card.append(note);}
+  if(event.before_data||event.after_data){const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");summary.textContent="Afficher les données avant / après";pre.textContent=JSON.stringify({avant:event.before_data,apres:event.after_data,details:event.details},null,2);details.append(summary,pre);card.append(details);}
+  activityRoot.append(card);
+ });
+}
+async function loadActivity(){
+ if(!activityRoot)return;
+ activityRoot.textContent="Chargement du journal de traçabilité…";
+ try{const result=await api("admin-document-activity");activityRows=result.activity||[];renderActivity();}
+ catch(e){activityRoot.textContent=e.message||"Impossible de charger le journal.";}
+}
 async function deleteDocument(doc,button){
  if(!confirm("Supprimer définitivement « "+(doc.title||"cette épreuve")+" » ainsi que ses fichiers joints ? Cette action ne peut pas être annulée."))return;
  button.disabled=true;
- try{await api("admin-delete-document",{documentId:doc.id});await load();}
+ try{await api("admin-delete-document",{documentId:doc.id});await load();await loadActivity();}
  catch(e){button.disabled=false;alert(e.message);}
 }
 function optionRows(list,selected){
@@ -151,7 +182,7 @@ form.elements.exam_category_label.value=doc.exam_category_label||"";
     school_class_id:form.elements.school_class_id.value,subject_id:form.elements.subject_id.value,
     target_series_ids:seriesIds
    },newFiles});
-   feedback.textContent=result.message||"Modifications enregistrées.";await load();setTimeout(()=>{dialog.close();dialog.remove();},450);
+   feedback.textContent=result.message||"Modifications enregistrées.";await load();await loadActivity();setTimeout(()=>{dialog.close();dialog.remove();},450);
   }catch(e){
    if(uploaded.length)await db.storage.from("documents").remove(uploaded).catch(()=>{});
    feedback.textContent=e.message||"La modification a échoué.";save.disabled=false;
@@ -183,6 +214,8 @@ async function load(){
  render();
 }
 search.addEventListener("input",render);status.addEventListener("change",render);
-document.getElementById("catalogRefresh")?.addEventListener("click",load);
-await load();
+activitySearch?.addEventListener("input",renderActivity);
+document.getElementById("catalogRefresh")?.addEventListener("click",async()=>{await load();await loadActivity();});
+document.getElementById("activityRefresh")?.addEventListener("click",loadActivity);
+await load();await loadActivity();await loadActivity();
 })();

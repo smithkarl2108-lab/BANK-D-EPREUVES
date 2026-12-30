@@ -42,8 +42,10 @@
     document.getElementById("accountCard").hidden = true;
     document.getElementById("changePasswordForm").addEventListener("submit", async (event) => {
       event.preventDefault();
+      const currentPassword = document.getElementById("currentTemporaryPassword").value;
       const password = document.getElementById("newPassword").value;
       const confirmation = document.getElementById("confirmNewPassword").value;
+      if (!currentPassword) return say("Saisis d’abord le mot de passe temporaire fourni par l’administration.", "error");
       if (password !== confirmation) return say("Les deux mots de passe ne correspondent pas.", "error");
       const button = event.currentTarget.querySelector('button[type="submit"]');
       button.disabled = true;
@@ -56,7 +58,7 @@
             apikey: config.publishableKey,
             Authorization: "Bearer " + currentSession.access_token,
           },
-          body: JSON.stringify({ action: "change-password", password })
+          body: JSON.stringify({ action: "change-password", currentPassword, password })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Le changement de mot de passe a échoué.");

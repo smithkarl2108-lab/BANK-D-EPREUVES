@@ -23,7 +23,7 @@
         <h2>Choisis ton nouveau mot de passe</h2>
         <p>Pour protéger ton compte, le mot de passe temporaire fourni par l'administration ne peut servir qu'à cette première connexion.</p>
         <form id="changePasswordForm" class="auth-form">
-          <label for="newPassword">Nouveau mot de passe</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="8 caractères minimum">
+          <label for="currentTemporaryPassword">Mot de passe temporaire fourni par l’administration</label><input id="currentTemporaryPassword" type="password" autocomplete="current-password" minlength="8" maxlength="72" required placeholder="Saisis le mot de passe reçu"><label for="newPassword">Nouveau mot de passe</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="8 caractères minimum">
           <label for="confirmNewPassword">Confirmer le nouveau mot de passe</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Répète le nouveau mot de passe">
           <button class="auth-submit" type="submit">Enregistrer mon nouveau mot de passe →</button>
         </form>

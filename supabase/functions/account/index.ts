@@ -149,12 +149,22 @@ Deno.serve(async (req) => {
 
     if (action === "change-password") {
       const { user } = await getAuthenticatedUser(req);
+      const currentPassword = String(body.currentPassword ?? "");
       const password = String(body.password ?? "");
+      if (!currentPassword || currentPassword.length > 72) {
+        return json({ error: "Saisis le mot de passe temporaire fourni par l’administration." }, 400);
+      }
       if (password.length < 8 || password.length > 72) {
         return json({ error: "Le nouveau mot de passe doit contenir entre 8 et 72 caractères." }, 400);
       }
       const { data: current, error: getError } = await admin.auth.admin.getUserById(user.id);
       if (getError || !current.user) return json({ error: "Impossible de vérifier le compte." }, 500);
+      const verifyResponse = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: anonKey },
+        body: JSON.stringify({ email: current.user.email, password: currentPassword }),
+      });
+      if (!verifyResponse.ok) return json({ error: "Le mot de passe temporaire fourni par l’administration est incorrect." }, 401);
       const appMetadata = { ...(current.user.app_metadata ?? {}), must_change_password: false };
       const { error } = await admin.auth.admin.updateUserById(user.id, {
         password, app_metadata: appMetadata,

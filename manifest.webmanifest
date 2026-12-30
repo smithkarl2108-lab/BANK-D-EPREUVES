@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "BANK D'EPREUVES",
+  "short_name": "BANK D'EPREUVES",
+  "description": "Bibliothèque de sujets, corrigés et ressources pédagogiques.",
+  "lang": "fr",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f9fc",
+  "theme_color": "#155078",
+  "icons": [
+    {
+      "src": "/assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -38,6 +38,8 @@
 
 
   if (session.user.app_metadata?.must_change_password === true) {
+    // Révéler la page de changement de mot de passe ; le tableau de bord reste masqué.
+    document.body.classList.remove("auth-routing-pending");
     document.getElementById("changePasswordPanel").hidden = false;
     document.getElementById("accountCard").hidden = true;
     document.getElementById("changePasswordForm").addEventListener("submit", async (event) => {
@@ -88,4 +90,12 @@
     if (error) say("La déconnexion a échoué : " + error.message, "error");
     else window.location.replace("connexion.html");
   });
-})();
+})().catch((error) => {
+  document.body.classList.remove("auth-routing-pending");
+  const message = document.getElementById("accountMessage");
+  if (message) {
+    message.textContent = "Une erreur empêche le chargement de ton espace : " + (error?.message || "réessaie dans quelques instants.");
+    message.className = "auth-message error";
+    message.hidden = false;
+  }
+});

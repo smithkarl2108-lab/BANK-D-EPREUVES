@@ -174,6 +174,50 @@ Deno.serve(async (req) => {
     }
 
 
+    if (action === "admin-site-control-get") {
+      await requireAdmin(req);
+      const { data, error } = await admin.from("site_control").select("*").eq("id", 1).single();
+      if (error) return json({ error: "Impossible de charger les réglages du site." }, 500);
+      return json({ settings: data });
+    }
+
+    if (action === "admin-site-control-update") {
+      const actor = await requireAdmin(req);
+      const maintenanceEnabled = body.maintenanceEnabled === true;
+      const noticeEnabled = body.noticeEnabled === true;
+      const maintenanceTitle = String(body.maintenanceTitle ?? "").trim().slice(0, 120);
+      const maintenanceMessage = String(body.maintenanceMessage ?? "").trim().slice(0, 2000);
+      const noticeTitle = String(body.noticeTitle ?? "").trim().slice(0, 120);
+      const noticeMessage = String(body.noticeMessage ?? "").trim().slice(0, 2000);
+      const noticeType = String(body.noticeType ?? "info");
+      const startsAt = body.noticeStartsAt ? new Date(String(body.noticeStartsAt)) : null;
+      const endsAt = body.noticeEndsAt ? new Date(String(body.noticeEndsAt)) : null;
+      if (!maintenanceTitle || !maintenanceMessage) return json({ error: "Le titre et le message de maintenance sont obligatoires." }, 400);
+      if (noticeEnabled && (!noticeTitle || !noticeMessage)) return json({ error: "Le titre et le contenu de l'annonce sont obligatoires." }, 400);
+      if (!["info", "success", "warning", "danger"].includes(noticeType)) return json({ error: "Type de message invalide." }, 400);
+      if ((startsAt && Number.isNaN(startsAt.getTime())) || (endsAt && Number.isNaN(endsAt.getTime()))) return json({ error: "Dates d'annonce invalides." }, 400);
+      if (startsAt && endsAt && endsAt <= startsAt) return json({ error: "La fin de publication doit être postérieure au début." }, 400);
+      const { data, error } = await admin.from("site_control").upsert({
+        id: 1,
+        maintenance_enabled: maintenanceEnabled,
+        maintenance_title: maintenanceTitle,
+        maintenance_message: maintenanceMessage,
+        notice_enabled: noticeEnabled,
+        notice_type: noticeType,
+        notice_title: noticeTitle || "Information importante",
+        notice_message: noticeMessage,
+        notice_starts_at: startsAt?.toISOString() ?? null,
+        notice_ends_at: endsAt?.toISOString() ?? null,
+        updated_at: new Date().toISOString(),
+        updated_by: actor.id,
+      }, { onConflict: "id" }).select("*").single();
+      if (error) {
+        console.error("admin-site-control-update failed", error);
+        return json({ error: "Impossible d'enregistrer les réglages du site." }, 500);
+      }
+      return json({ success: true, settings: data, message: "Les réglages du site ont été enregistrés." });
+    }
+
     if (action === "admin-pending-documents") {
       await requirePermission(req, "review_documents");
       const { data: documents, error: documentsError } = await admin

@@ -16,6 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/supabase-config.js" defer></script>
   <script src="js/admin-console.js" defer></script>
+  <script src="js/admin-site-control.js?v=20261230-1" defer></script>
   <script src="js/upload-document.js?v=20261229-7" defer></script>
   <script src="js/admin-dashboard.js?v=20261209-1" defer></script>
   <script src="js/admin-documents.js?v=20261229-3" defer></script>
@@ -43,6 +44,7 @@
         <button class="admin-menu-item" data-view="users"><span class="admin-menu-icon">♙</span>Utilisateurs</button>
         <button class="admin-menu-item" data-view="resets"><span class="admin-menu-icon">↻</span>Réinitialisations</button>
         <button class="admin-menu-item" data-view="upload"><span class="admin-menu-icon">＋</span>Déposer des épreuves</button>
+        <button class="admin-menu-item" data-view="site"><span class="admin-menu-icon">⚙</span>Maintenance & messages</button>
       </nav>
       <div class="admin-sidebar-footer">
         <span class="admin-secure-dot"></span><span>Session sécurisée</span>
@@ -140,6 +142,32 @@
               <section id="uploadAnalysisResults" class="upload-analysis-results" aria-live="polite"></section>
               <button id="uploadSubmit" class="auth-submit" type="submit" disabled>Envoyer les fiches confirmées pour validation →</button>
             </form>
+          </article>
+        </section>
+        <section class="admin-view" id="view-site">
+          <div class="admin-page-heading"><div><span class="admin-eyebrow">COMMUNICATION</span><h1>Maintenance & messages</h1><p>Informe les visiteurs et contrôle l'accès public à la plateforme.</p></div></div>
+          <article class="admin-panel admin-site-control">
+            <div class="admin-panel-heading"><div><h2>Mode maintenance</h2><p>Quand il est activé, les visiteurs voient ton message. Le tableau de bord administrateur reste accessible.</p></div></div>
+            <label class="admin-site-toggle"><input id="siteMaintenanceEnabled" type="checkbox"><span><strong>Activer le mode maintenance</strong><small>Bloquer l'accès aux pages publiques pendant l'intervention.</small></span></label>
+            <label>Titre de maintenance<input id="siteMaintenanceTitle" maxlength="120" value="Site en maintenance"></label>
+            <label>Message affiché aux visiteurs<textarea id="siteMaintenanceMessage" rows="4" maxlength="2000">Nous effectuons une mise à jour. Merci de revenir bientôt.</textarea></label>
+          </article>
+          <article class="admin-panel admin-site-control">
+            <div class="admin-panel-heading"><div><h2>Annonce / message personnalisé</h2><p>Affiche une information en haut des pages publiques, sans activer la maintenance.</p></div></div>
+            <label class="admin-site-toggle"><input id="siteNoticeEnabled" type="checkbox"><span><strong>Publier une annonce</strong><small>Tu peux la désactiver à tout moment.</small></span></label>
+            <div class="admin-site-grid">
+              <label>Titre<input id="siteNoticeTitle" maxlength="120" value="Information importante"></label>
+              <label>Type de message<select id="siteNoticeType"><option value="info">Information</option><option value="success">Succès</option><option value="warning">Avertissement</option><option value="danger">Urgent</option></select></label>
+              <label>Début de publication (facultatif)<input id="siteNoticeStartsAt" type="datetime-local"></label>
+              <label>Fin de publication (facultatif)<input id="siteNoticeEndsAt" type="datetime-local"></label>
+            </div>
+            <label>Contenu de l'annonce<textarea id="siteNoticeMessage" rows="4" maxlength="2000" placeholder="Écris ton message pour les utilisateurs…"></textarea></label>
+          </article>
+          <article class="admin-panel admin-site-control">
+            <div class="admin-panel-heading"><div><h2>Aperçu du message</h2><p>Voici le rendu indicatif de ton annonce.</p></div></div>
+            <div id="siteNoticePreview" class="site-notice-preview">Ton aperçu apparaîtra ici.</div>
+            <div id="siteControlFeedback" class="auth-message" role="status" aria-live="polite" hidden></div>
+            <div class="admin-site-actions"><button type="button" class="admin-button admin-button-outline" id="siteControlReload">Recharger les réglages</button><button type="button" class="admin-button" id="siteControlSave">Enregistrer et publier</button></div>
           </article>
         </section>
       </div>

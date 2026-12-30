@@ -12,7 +12,7 @@
  if(profile.role!=="admin"){location.replace("espace.html");return;}
  if(!profile.is_active){await db.auth.signOut();location.replace("connexion.html");return;}
  document.body.classList.remove("auth-routing-pending");
- const views={overview:"Vue d'ensemble",docs:"Documents",users:"Utilisateurs",resets:"Réinitialisations",upload:"Dépôt d'épreuves"};
+ const views={overview:"Vue d'ensemble",docs:"Documents",users:"Utilisateurs",resets:"Réinitialisations",upload:"Dépôt d'épreuves",site:"Maintenance & messages"};
  function switchView(key){
    if(!views[key])return;
    document.querySelectorAll(".admin-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+key));
